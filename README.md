@@ -27,7 +27,7 @@
 - Realtime Database
   - 위치: **싱가포르 (asia-southeast1)**
   - URL: `https://sopia-studio-default-rtdb.asia-southeast1.firebasedatabase.app`
-  - 생성 모드: **테스트 모드** (아래 보안 규칙 참고)
+  - 모드: **잠금 모드** (2026-12-17 테스트 모드에서 전환 · 아래 보안 규칙 참고)
 
 ### 웹 앱 설정 (firebase-config.json)
 
@@ -45,34 +45,32 @@
 
 > Firebase 웹 설정 값(apiKey, databaseURL 등)은 브라우저에 내려가는 **공개용 식별자**입니다. 비밀번호가 아니므로 공개 저장소에 있어도 되지만, 그만큼 보안은 보안 규칙으로 걸어야 합니다.
 
-### Realtime Database 보안 규칙 (실제 적용 상태)
+### Realtime Database 보안 규칙 (실제 적용 상태 · 2026-12-17 게시)
 
-콘솔 > Realtime Database > 규칙 탭에 실제로 들어가 있는 내용:
+콘솔 > Realtime Database > 규칙 탭에 실제로 들어가 있는 내용 (`<열쇠>` 자리에는 추측 불가능한 24자 이상 영숫자 키):
 
 ```json
 {
   "rules": {
-    ".read": "now < 1800025200000",
-    ".write": "now < 1800025200000"
+    ".read": false,
+    ".write": false,
+    "workspaces": {
+      "<열쇠>": {
+        ".read": true,
+        ".write": true
+      }
+    }
   }
 }
 ```
 
-- **테스트 모드**: 2027-01-16 00:00 (한국시간)까지 **누구나 읽기/쓰기 가능**
-- `1800025200000` = 2027-01-16 00:00:00 KST. 이 시각이 지나면 모든 읽기/쓰기가 거부되어 앱이 동기화되지 않습니다. 그 전에 아래 보안 권장사항 중 하나를 적용해야 합니다.
-- 확인한 것: REST `PUT`/`GET`으로 쓰기·읽기 모두 정상 동작(생성 직후 테스트 후 테스트 노드 삭제).
-
-### 보안 권장사항 (아직 적용 안 함)
-
-현재는 Database URL만 알면 누구나 읽고 쓸 수 있어 **민감한 개인정보(실제 주소·전화번호·계좌 등)를 올리면 안 됩니다.** 지금 앱은 그런 정보를 HTML에 하드코딩하지 않았고, 초기 데이터에도 넣지 않았습니다.
-
-나중에 잠그는 방법(택 1):
-
-1. **Firebase 인증(로그인) + 규칙 제한** — Authentication에서 Google 로그인 등 활성화 후
-   `".read": "auth != null"`, `".write": "auth != null"` 로 변경. 가장 표준적.
-2. **App Check** — 웹 앱에 reCAPTCHA v3 등으로 App Check를 붙여 앱 밖의 요청 차단.
-3. **패스코드/규칙 제한** — 인증 없이 가려면 규칙으로 쓰기 경로·형태를 최소한 제한하고(예: `chat` 아래만 쓰기 허용, 필드 검증), 정적 호스팅에 패스코드 게이트를 두는 방식. 완전한 보안은 아니므로 참고용.
-4. 테스트 모드 만료(2027-01-16) 전에는 규칙을 반드시 손봐야 접속이 유지됩니다.
+- 2026-12-17에 테스트 모드에서 **잠금 모드**로 전환했습니다. 모든 데이터는 `/workspaces/<열쇠>/` 아래에 있고, 열쇠가 없는 루트 주소는 읽기도 쓰기도 401 `Permission denied`로 거부됩니다.
+- 이 저장소(공개)의 `index.html`·`README.md`에는 열쇠를 적지 않습니다. 페이지를 처음 열면 "🔒 소피아 스튜디오 입장 열쇠를 입력해 주세요" 잠금 화면이 나오고, 입력한 열쇠로 `workspaces/<열쇠>`에 실제 데이터가 있는지 확인한 뒤 맞으면 그 기기의 `localStorage('sopia_studio_key')`에 저장하고 입장합니다. 틀리면 안내 후 다시 입력받습니다.
+- 헤더의 **🔑 열쇠 변경** 버튼을 누르면 이 기기에 저장된 열쇠를 지우고 다시 입력받습니다(다른 기기·브라우저에서 열 때도 같은 열쇠를 입력하면 돼요).
+- **🔗 AI 연동** 모달의 REST 주소와 curl 예시는 지금 입력된 열쇠 기준(`.../workspaces/<열쇠>`)으로 바뀌어 표시됩니다. 열쇠가 들어간 주소이므로 소피아 님의 AI에게만 전달하세요.
+- 확인한 것(2026-12-17): `GET /.json` → 401 `Permission denied`, `GET /workspaces/<열쇠>/status.json` → 200 OK, 루트 쓰기 → 401, 열쇠 경로 쓰기 → 200, 잘못된 열쇠 경로 → 401.
+- 데이터는 `/workspaces/<열쇠>/` 아래로 옮겼고(`meta`·`status`·`rooms`, general 메시지 6건 포함), 루트의 예전 노드(`meta`·`status`·`members`·`tasks`·`rooms`)는 지웠습니다.
+- 여전히 실제 주소·전화번호·계좌 같은 민감한 개인정보는 올리지 않는 것이 좋습니다. 나중에 더 조이려면 Firebase 인증(로그인)이나 App Check를 추가할 수 있습니다.
 
 ---
 
@@ -119,6 +117,8 @@
 
 ## 3. 데이터 구조 (Realtime Database)
 
+모든 데이터는 `/workspaces/<열쇠>/` 아래에 있습니다 (아래는 그 아래 경로).
+
 ```
 meta/                     { studioName, initializedAt }
 status/<id>/              { state: "working"|"done"|"idle", note, updatedAt }   ← AI 비서 상태
@@ -136,7 +136,7 @@ rooms 키: general | ceo | content | housing | finance
 ## 4. AI 연동 (REST API)
 
 앱의 **🔗 AI 연동** 버튼을 누르면 같은 내용을 복사할 수 있습니다.
-기본 주소 `BASE = https://sopia-studio-default-rtdb.asia-southeast1.firebasedatabase.app`
+기본 주소 `BASE = https://sopia-studio-default-rtdb.asia-southeast1.firebasedatabase.app/workspaces/<열쇠>` (지금 입력된 열쇠가 붙어서 표시됩니다. 열쇠 없는 루트 주소는 401로 거부됩니다.)
 
 ### 채팅 메시지(협업 메모) 보내기
 ```bash
@@ -165,8 +165,7 @@ curl "$BASE/.json"
 ```
 
 ### 현재 "연동 키"
-지금은 **없습니다.** 테스트 모드 규칙이라 Database URL만 있으면 누구나 읽고 쓸 수 있습니다.
-(보안 규칙을 잠그면 인증 토큰이나 App Check 토큰을 함께 보내도록 예시를 바꿔야 합니다.)
+지금은 **입장 열쇠**가 REST 주소의 경로(`.../workspaces/<열쇠>`)에 들어 있습니다. 앱의 **🔗 AI 연동** 모달에서 지금 열쇠가 붙은 실제 주소와 예시를 복사할 수 있습니다. 열쇠 포함 주소는 소피아 님의 AI에게만 전달하세요.
 
 ---
 
@@ -192,6 +191,6 @@ curl "$BASE/.json"
 ## 6. 동작 확인 · 알려진 한계
 
 - `index.html` 인라인 스크립트 문법 검사(esprima) 통과. HTML 내 참조하는 모든 요소 id 존재 확인.
-- Realtime Database REST 읽기/쓰기 정상 확인(싱가포르 리전), 초기 데이터 4명 상태 + 환영 메시지 입력 완료.
-- 실제 브라우저에서의 렌더링/실시간 구독은 이 작업 환경에 정적 호스팅이 없어 실행해 보지 못했습니다. GitHub Pages에 올린 뒤 `실시간 연결됨` 배지와 메시지 등록을 한 번 확인해 주세요.
-- 테스트 모드 규칙은 2027-01-16 00:00 KST에 만료됩니다. 그 전에 규칙을 잠그거나 갱신하세요.
+- 2026-12-17 잠금 모드 전환 후: 루트 `GET /.json` → 401 `Permission denied`, `GET /workspaces/<열쇠>/status.json` → 200 OK, 잘못된 열쇠 → 401, 루트 쓰기 → 401, 열쇠 경로 쓰기 → 200 확인(REST, 싱가포르 리전).
+- 잠금 화면·열쇠 검증·열쇠 변경·AI 연동 모달의 동적 주소는 GitHub Pages에 올라간 페이지에서 확인합니다.
+- 주의: 이 저장소는 공개이므로 `index.html`·`README.md`에 열쇠를 절대 적지 마세요. 열쇠를 바꿀 때는 Firebase 콘솔 규칙과 앱에 입력하는 값만 바꾸면 됩니다.
