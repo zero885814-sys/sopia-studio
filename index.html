@@ -288,16 +288,7 @@
   .clay-btn.btn-danger{background:linear-gradient(180deg,#EBDAD6,#D3A9A4);color:#5F302E}
   .clay-btn.btn-sm{min-height:44px;padding:0 12px;font-size:14.5px}
 
-  .reply-form{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;min-width:0;margin-top:2px}
-  .reply-form .reply-input{flex:1 1 100%}
-  .reply-input{
-    flex:1;min-width:0;min-height:44px;border-radius:999px;border:1px solid rgba(251,249,245,.92);
-    padding:0 14px;font-size:16px;background:rgba(250,248,243,.92);color:var(--ink);outline:none;
-    box-shadow:inset 0 2px 4px rgba(170,130,105,.12);
-  }
-  .reply-input::placeholder{color:var(--ink-3)}
-  .reply-input:focus{box-shadow:inset 0 2px 4px rgba(170,130,105,.12), 0 0 0 3px rgba(184,150,128,.35)}
-  .reply-form .clay-btn{flex:none}
+  .card-title[data-open-request],.card-text[data-open-request]{cursor:pointer}
 
   .held-row{display:flex;justify-content:center;margin:10px 0 0}
   .link-btn{
@@ -411,6 +402,13 @@
     border-radius:20px 20px 20px 7px;
     box-shadow:0 6px 16px rgba(140,110,90,.10), inset 0 1px 2px rgba(251,249,245,.92);overflow-wrap:anywhere;}
   .msg-time{font-size:13.5px;color:var(--ink-3);margin-top:4px;padding:0 4px}
+  .msg.is-target .bubble{animation:target-glow 2.5s ease-out both}
+  @keyframes target-glow{
+    0%{background-color:rgba(240,206,174,.96);box-shadow:0 0 0 4px rgba(226,164,120,.50), 0 10px 26px rgba(226,150,110,.28)}
+    55%{background-color:rgba(246,229,210,.96);box-shadow:0 0 0 4px rgba(226,164,120,.22), 0 8px 20px rgba(160,120,90,.16)}
+    100%{background-color:rgba(250,248,243,.92);box-shadow:0 6px 16px rgba(140,110,90,.10)}
+  }
+  @media (prefers-reduced-motion:reduce){.msg.is-target .bubble{animation:none;box-shadow:0 0 0 3px rgba(226,164,120,.45)}}
   .msg.is-me{flex-direction:row-reverse}
   .msg.is-me .msg-body{align-items:flex-end}
   .msg.is-me .msg-sender{margin:0 4px 4px 0}
@@ -446,6 +444,7 @@
 
   /* ── 대화방 목록 ── */
   .room-list{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
+  .room-groups{display:flex;flex-direction:column;gap:14px;min-width:0}
   .room-card{
     display:flex;align-items:center;gap:11px;width:100%;text-align:left;padding:12px 13px;border-radius:20px;min-width:0;
     background:var(--glass-card);border:1px solid var(--glass-brd);
@@ -610,6 +609,39 @@
     box-shadow:inset 0 1px 2px rgba(250,248,243,.90);
   }
   .lock-help{margin:14px 0 0;font-size:13.5px;color:var(--ink-3);line-height:1.6}
+
+  /* ── 메뉴 묶음(그룹) 표시 ── */
+  .side-group{font-size:12.5px;font-weight:800;letter-spacing:.02em;color:var(--ink-3);padding:8px 6px 2px;word-break:keep-all}
+  .side-edit{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;margin-top:6px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:800;color:#59382A;background:rgba(247,244,238,.86);border:1px dashed rgba(211,166,142,.7);box-shadow:inset 0 2px 3px rgba(249,247,242,.90)}
+  .chip-group{flex:none;display:inline-flex;align-items:center;font-size:13.5px;font-weight:800;color:var(--ink-3);white-space:nowrap;padding:0 2px}
+  .chip-group::before{content:"";width:1px;height:16px;background:rgba(180,150,130,.4);margin-right:8px}
+  .room-chip.chip-edit{border:1px dashed rgba(211,166,142,.75);color:#59382A;font-weight:800;background:rgba(247,244,238,.88)}
+  .room-group{min-width:0}
+  .room-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px;font-size:15.5px;font-weight:800;color:var(--ink);word-break:keep-all}
+  .room-group-head .cnt{font-size:13.5px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+
+  /* ── 메뉴·팀원 편집 모달 ── */
+  .menu-list{display:flex;flex-direction:column;gap:10px;margin-top:12px;min-width:0}
+  .menu-item{border-radius:18px;padding:12px 12px 11px;background:rgba(248,246,241,.88);border:1px solid rgba(251,249,245,.92);box-shadow:0 6px 14px rgba(140,110,90,.07), inset 0 2px 3px rgba(249,247,242,.90);min-width:0}
+  .menu-item.is-hidden{opacity:.62}
+  .menu-item-top{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap;margin-bottom:6px}
+  .menu-item-id{flex:1 1 100%;min-width:0;font-size:14px;font-weight:700;color:var(--ink-3);overflow-wrap:anywhere}
+  .menu-item-id b{color:var(--ink);font-weight:800}
+  .menu-icobtn{flex:none;min-height:44px;min-width:44px;border-radius:999px;padding:0 10px;display:inline-grid;place-items:center;font-size:15px;font-weight:800;color:var(--ink-2);background:linear-gradient(180deg,#FBFAF7,#E9E2D6);box-shadow:0 4px 10px rgba(170,125,95,.13), inset 0 2px 3px rgba(251,249,245,.92)}
+  .menu-icobtn:disabled{opacity:.35}
+  .menu-icobtn.is-on{background:linear-gradient(180deg,#E6CEBD,#D9AF97);color:#4E3424}
+  .menu-icobtn.btn-del{color:#64322F;background:linear-gradient(180deg,#EBDAD6,#D9B5B1)}
+  .menu-fields{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .menu-field-row{display:grid;grid-template-columns:minmax(0,96px) minmax(0,1fr);gap:6px;min-width:0}
+  .menu-field{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .menu-field label{font-size:13.5px;font-weight:700;color:var(--ink-2)}
+  .menu-field input,.menu-field select{min-height:44px;width:100%;min-width:0;border-radius:999px;border:1px solid rgba(251,249,245,.95);padding:0 14px;font-size:16px;background:rgba(251,249,245,.92);color:var(--ink);outline:none;box-shadow:inset 0 2px 4px rgba(170,130,105,.12)}
+  .menu-field select{padding:0 10px;font-weight:700}
+  .menu-field input:focus,.menu-field select:focus{box-shadow:inset 0 2px 4px rgba(170,130,105,.12), 0 0 0 3px rgba(184,150,128,.35)}
+  .menu-field input::placeholder{color:var(--ink-3)}
+  .menu-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .menu-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;position:sticky;bottom:0;z-index:2;background:linear-gradient(180deg,rgba(250,248,243,0),rgba(250,248,243,.97) 30%);padding:12px 0 calc(6px + env(safe-area-inset-bottom))}
+  .int-tabs{margin:2px 0 4px}
 
   /* ── 좁은 화면 기본 (모바일 우선) ── */
   .sidebar{display:none}
@@ -842,7 +874,7 @@
       </div>
 
       <div class="sec-head">
-        <div><h2>확인할 일</h2><span class="sub">카드에서 바로 답하거나 확인할 수 있어요</span></div>
+        <div><h2>확인할 일</h2><span class="sub">카드를 누르면 해당 대화방으로 이어져요</span></div>
         <div class="filter-chips" id="filter-chips" role="group" aria-label="안건 거르기">
           <button type="button" class="fchip is-on" data-filter="all">전체</button>
           <button type="button" class="fchip" data-filter="ask">확인할 일</button>
@@ -891,8 +923,9 @@
     <section class="view" id="view-rooms" hidden aria-label="대화방 목록">
       <div class="sec-head">
         <div><h2>대화방</h2><span class="sub">방을 누르면 대화가 열려요</span></div>
+        <button type="button" class="clay-btn btn-cream btn-sm" data-open-modal="menu">✎ 메뉴 편집</button>
       </div>
-      <div class="room-list" id="room-list"></div>
+      <div class="room-groups" id="room-list"></div>
     </section>
 
     <!-- 할 일 -->
@@ -920,6 +953,14 @@
           <button type="button" class="manage-card" data-open-modal="integration">
             <span class="avatar av-lav" aria-hidden="true">🔗</span>
             <span><strong>AI 연동</strong><span>외부 AI가 글을 올릴 주소와 예시</span></span>
+          </button>
+          <button type="button" class="manage-card" data-open-modal="menu">
+            <span class="avatar av-jini" aria-hidden="true">✎</span>
+            <span><strong>방 메뉴 편집</strong><span>이름·부제·묶음·순서·숨김을 바꾸고 새 방을 더해요</span></span>
+          </button>
+          <button type="button" class="manage-card" data-open-modal="team">
+            <span class="avatar av-claude" aria-hidden="true">👥</span>
+            <span><strong>AI 팀원 편집</strong><span>이름·역할·메모·이니셜·색상을 바꾸고 새 AI를 더해요</span></span>
           </button>
           <button type="button" class="manage-card" data-change-key="1">
             <span class="avatar av-jjinjjin" aria-hidden="true">🔑</span>
@@ -976,6 +1017,7 @@
       <button type="button" class="sheet-close" data-close aria-label="닫기">✕</button>
     </div>
     <p class="note">새 AI 멤버를 사무실에 들여요. 초대하면 팀원 근황·보내는 사람 선택에 바로 나타나고, GitHub Pages 판에도 함께 보여요.</p>
+    <div id="invite-share"></div>
     <form id="invite-form" autocomplete="off">
       <div class="field"><label for="inv-name">이름 *</label><input type="text" id="inv-name" maxlength="20" placeholder="예: 제미나이"></div>
       <div class="field"><label for="inv-display">표시 이름</label><input type="text" id="inv-display" maxlength="30" placeholder="예: 제미나이 (Gemini) — 비우면 이름과 같아요"></div>
@@ -992,6 +1034,51 @@
       <div class="form-actions"><button type="submit" class="clay-btn btn-primary btn-sm">초대하기</button></div>
     </form>
     <div id="invite-list"></div>
+  </div>
+</div>
+
+<!-- 방 메뉴 편집 모달 -->
+<div class="modal" id="modal-menu" role="dialog" aria-modal="true" aria-labelledby="menu-edit-title" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="menu-edit-title">✎ 메뉴 편집</h2>
+      <button type="button" class="sheet-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="note">방 이름·부제를 고치고, <b>묶음</b>에 같은 말을 적으면 그룹으로 묶여요. ↑↓로 순서를 옮기고 숨길 수 있어요. 기본 방의 내부 ID(general·ceo·content·housing·finance)는 그대로라 AI와의 대화는 끊기지 않아요.</p>
+    <div class="menu-list" id="menu-list"></div>
+    <div class="menu-add">
+      <button type="button" class="clay-btn btn-mint btn-sm" data-menu-add="1">＋ 새 방 추가</button>
+      <button type="button" class="clay-btn btn-soft btn-sm" data-menu-reset="1">기본 메뉴로 되돌리기</button>
+    </div>
+    <div class="menu-actions">
+      <button type="button" class="clay-btn btn-soft" data-close>닫기</button>
+      <button type="button" class="clay-btn btn-primary" data-menu-save="1">저장하기</button>
+    </div>
+    <datalist id="menu-group-options"></datalist>
+  </div>
+</div>
+
+<!-- AI 팀원 편집 모달 -->
+<div class="modal" id="modal-team" role="dialog" aria-modal="true" aria-labelledby="team-edit-title" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="team-edit-title">👥 AI 팀원 편집</h2>
+      <button type="button" class="sheet-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="note">AI 팀원의 표시 이름·역할·담당 메모·이니셜·색상을 바꾸고 새 AI를 더해요. 바꾼 내용은 미니앱과 GitHub Pages 판에 함께 저장돼요.</p>
+    <div class="menu-list" id="team-edit-list"></div>
+    <div class="menu-add">
+      <button type="button" class="clay-btn btn-mint btn-sm" data-team-add="1">＋ 새 AI 추가</button>
+      <button type="button" class="clay-btn btn-cream btn-sm" data-team-quick="dots">＋ Dots 추가</button>
+      <button type="button" class="clay-btn btn-cream btn-sm" data-team-quick="gemini">＋ 제미나이 추가</button>
+      <button type="button" class="clay-btn btn-soft btn-sm" data-team-reset="1">기본 팀원으로 되돌리기</button>
+    </div>
+    <div class="menu-actions">
+      <button type="button" class="clay-btn btn-soft" data-close>닫기</button>
+      <button type="button" class="clay-btn btn-primary" data-team-save="1">저장하기</button>
+    </div>
   </div>
 </div>
 
@@ -1061,6 +1148,12 @@ const FIREBASE_CONFIG = {
    ============================================================ */
 const HOLD_PREFIX = "sopia_hold_";
 const HOLD_MS = 24 * 60 * 60 * 1000;       // 보류로 숨긴 안건은 24시간 뒤 다시 보여요
+const TARGET_GLOW_MS = 2600;                // 카드에서 이동한 메시지를 은은하게 비춰 주는 시간
+const MENU_STORAGE = "sopia_menu_config";   // 방 메뉴 설정 로컬 캐시 (원본은 Firebase menuConfig)
+const TEAM_STORAGE = "sopia_team_config";   // AI 팀원 설정 로컬 캐시 (원본은 Firebase teamConfig)
+const DEFAULT_GROUPS_HINT = ["업무", "개인·생활", "콘텐츠", "청약·재무"];
+const TONE_KEYS = ["peach", "lav", "mint", "amber", "sky", "pink", "extra"];
+const TONE_LABELS = { peach: "복숭아", lav: "라벤더", mint: "민트", amber: "앰버", sky: "하늘", pink: "로즈", extra: "베이지" };
 const ASK_WINDOW_MS = 24 * 60 * 60 * 1000; // 확인 요청으로 볼 최근 메시지 창
 const NEED_RE = /(여쭐것|여쭐|승인|확인|선택|결정|\?|？|질문|요청|판단|검토|답해|답변|어떻게|할까요|알려\s*줘|주세요|필요|골라|정해)/;
 
@@ -1078,9 +1171,14 @@ const state = {
   pendingMemberRemove: null,
   memberSelectSig: "",
   restBase: "",
-  replyOpen: null,
-  replyDrafts: {},
-  focusReply: null,
+  menuConfig: null,
+  teamConfig: null,
+  menuDraft: null,
+  teamDraft: null,
+  pendingMenuDelete: null,
+  pendingTeamDelete: null,
+  intTarget: "all",
+  focusTarget: null,
   showHeld: false,
   busyActions: {},
   query: "",
@@ -1200,7 +1298,140 @@ async function copyText(text) {
 /* ============================================================
    ④ 도메인 헬퍼
    ============================================================ */
-function roomById(id) { return CONFIG.rooms.find((r) => r.id === id) || null; }
+function cleanStr(v, n) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n); }
+function deriveShort(label) { const t = cleanStr(label, 30); if (!t) return ""; return (t.split(/[·|/•]/)[0] || t).trim().slice(0, 6) || t.slice(0, 6); }
+function loadLocalJson(key) {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+}
+function saveLocalJson(key, val) {
+  try { if (val == null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val)); } catch (e) { /* 저장 못 함 */ }
+}
+
+/* ── 방 메뉴 설정 (이름·부제·묶음·순서·숨김 + 새 방) ── */
+function defaultMenuRooms() {
+  return CONFIG.rooms.map((r) => ({ id: r.id, label: r.tabLabel, sub: r.sub, group: "", hidden: false, custom: false }));
+}
+function normalizeMenuConfig(raw) {
+  const src = raw && Array.isArray(raw.rooms) ? raw.rooms : [];
+  const out = []; const seen = {};
+  src.forEach((it) => {
+    if (!it || typeof it !== "object") return;
+    const id = String(it.id || "").trim();
+    const base = CONFIG.rooms.find((r) => r.id === id);
+    if (!base && !/^custom-[A-Za-z0-9_-]{1,32}$/.test(id)) return;
+    if (seen[id]) return;
+    seen[id] = true;
+    const entry = {
+      id: id,
+      label: cleanStr(it.label, 30) || (base ? base.tabLabel : "새 방"),
+      sub: typeof it.sub === "string" ? cleanStr(it.sub, 60) : (base ? base.sub : ""),
+      group: cleanStr(it.group, 20),
+      hidden: !!it.hidden,
+      custom: !base
+    };
+    if (!base) {
+      const tone = String(it.tone || "");
+      entry.tone = CONFIG.tones[tone] ? tone : TONE_KEYS[out.length % 6];
+    }
+    out.push(entry);
+  });
+  CONFIG.rooms.forEach((r) => {
+    if (!seen[r.id]) out.push({ id: r.id, label: r.tabLabel, sub: r.sub, group: "", hidden: false, custom: false });
+  });
+  return { rooms: out };
+}
+function effectiveRooms() {
+  const cfg = normalizeMenuConfig(state.menuConfig);
+  const baseById = {}; CONFIG.rooms.forEach((r) => { baseById[r.id] = r; });
+  let ci = 0;
+  return cfg.rooms.map((e, idx) => {
+    const b = baseById[e.id];
+    if (b) {
+      return Object.assign({}, b, {
+        tabLabel: e.label, title: e.label, sub: e.sub,
+        shortLabel: e.label !== b.tabLabel ? deriveShort(e.label) : b.shortLabel,
+        group: e.group, hidden: e.hidden, custom: false, orderIndex: idx
+      });
+    }
+    const tone = CONFIG.tones[e.tone] ? e.tone : TONE_KEYS[(ci++) % 6];
+    return {
+      id: e.id, tabLabel: e.label, title: e.label, shortLabel: deriveShort(e.label), sub: e.sub || "새 대화방",
+      mono: cleanStr(e.label, 30).slice(0, 1) || "새", tone: tone, group: e.group, hidden: e.hidden, custom: true, orderIndex: idx
+    };
+  });
+}
+function visibleRooms() { return effectiveRooms().filter((r) => !r.hidden); }
+function groupRooms(rooms) {
+  const out = []; const map = {};
+  rooms.forEach((r) => {
+    const name = r.group || "";
+    if (!map[name]) { map[name] = { name: name, rooms: [] }; out.push(map[name]); }
+    map[name].rooms.push(r);
+  });
+  return out;
+}
+function roomIcon(r) {
+  if (r.custom) return ICONS.chat;
+  return r.id === "general" ? ICONS.chat : (r.id === "ceo" ? ICONS.ceo : (r.id === "content" ? ICONS.content : (r.id === "housing" ? ICONS.housing : ICONS.finance)));
+}
+function roomById(id) { return effectiveRooms().find((r) => r.id === id) || null; }
+
+/* ── AI 팀원 설정 (이름·역할·메모·이니셜·색상 + 새 AI) ── */
+function defaultTeamEntries() {
+  return CONFIG.aiMembers.map((m) => ({
+    id: m.id, displayName: m.displayName || m.name || m.id, name: m.name || m.id,
+    duty: m.duty || "", role: m.role || "AI", initial: m.initial || String(m.name || "?").slice(0, 1),
+    tone: m.tone || "lav", memo: "", hidden: false, custom: false
+  }));
+}
+function normalizeTeamConfig(raw) {
+  const baseById = {}; CONFIG.aiMembers.forEach((m) => { baseById[m.id] = m; });
+  const src = raw && Array.isArray(raw.members) ? raw.members : [];
+  const out = []; const seen = {};
+  src.forEach((it) => {
+    if (!it || typeof it !== "object") return;
+    const id = String(it.id || "").trim().toLowerCase();
+    if (id === "ceo" || !/^[a-z0-9][a-z0-9_-]{0,23}$/.test(id) || seen[id]) return;
+    seen[id] = true;
+    const b = baseById[id];
+    const display = cleanStr(it.displayName, 30) || (b ? (b.displayName || b.name) : (cleanStr(it.name, 20) || id));
+    const nm = cleanStr(it.name, 20) || (b ? b.name : (display.split(/[(（]/)[0].trim() || display));
+    out.push({
+      id: id, displayName: display, name: nm,
+      duty: typeof it.duty === "string" ? cleanStr(it.duty, 40) : (b ? (b.duty || "") : ""),
+      role: cleanStr(it.role, 20) || (b ? (b.role || "AI") : "AI"),
+      initial: cleanStr(it.initial, 2) || (b ? b.initial : (display.slice(0, 1) || "?")),
+      tone: CONFIG.tones[it.tone] ? it.tone : (it.tone === "extra" ? "extra" : (b ? (b.tone || "lav") : TONE_KEYS[out.length % 6])),
+      memo: cleanStr(it.memo, 60), hidden: !!it.hidden, custom: !b
+    });
+  });
+  const legacy = state.members || {};
+  Object.keys(legacy).forEach((id) => {
+    const mid = String(id).trim().toLowerCase();
+    if (seen[mid] || !/^[a-z0-9][a-z0-9_-]{0,23}$/.test(mid) || mid === "ceo") return;
+    seen[mid] = true;
+    const m = legacy[id] || {};
+    const display = cleanStr(m.displayName || m.name, 30) || mid;
+    out.push({
+      id: mid, displayName: display, name: cleanStr(m.name, 20) || (display.split(/[(（]/)[0].trim() || display),
+      duty: cleanStr(m.duty, 40), role: cleanStr(m.role, 20) || "AI",
+      initial: cleanStr(m.initial, 2) || display.slice(0, 1) || "?",
+      tone: CONFIG.tones[m.tone] ? m.tone : "extra", memo: "", hidden: false, custom: true
+    });
+  });
+  CONFIG.aiMembers.forEach((b) => {
+    if (seen[b.id]) return;
+    out.push({
+      id: b.id, displayName: b.displayName || b.name, name: b.name || b.id, duty: b.duty || "", role: b.role || "AI",
+      initial: b.initial || String(b.name || "?").slice(0, 1), tone: b.tone || "lav", memo: "", hidden: false, custom: false
+    });
+  });
+  return { members: out };
+}
+function teamEntries() { return normalizeTeamConfig(state.teamConfig).members; }
+function entryToMember(e) {
+  return { id: e.id, name: e.name, chipLabel: e.name, displayName: e.displayName, initial: e.initial, tone: e.tone, role: e.role, duty: e.duty, memo: e.memo, hidden: e.hidden, custom: e.custom };
+}
 function toneOf(t) { return CONFIG.tones[t] || CONFIG.tones.peach; }
 function roomTone(room) { return toneOf(room.tone); }
 function memberTone(m) {
@@ -1215,14 +1446,7 @@ function avatarClass(tone) {
   if (tone === "amber") return "av-jjinjjin";
   return "av-extra";
 }
-function allMembers() {
-  const byId = {};
-  CONFIG.aiMembers.forEach((m) => { byId[m.id] = Object.assign({}, m); });
-  Object.entries(state.members || {}).forEach(([id, m]) => {
-    byId[id] = Object.assign({}, byId[id] || {}, m, { id: id });
-  });
-  return Object.values(byId);
-}
+function allMembers() { return teamEntries().filter((e) => !e.hidden).map(entryToMember); }
 function memberStateOf(id) {
   const s = state.status[id] || {};
   const key = CONFIG.states[s.state] ? s.state : "idle";
@@ -1259,7 +1483,8 @@ function roomMessages(roomId) {
 }
 function memberById(id) {
   if (id === "ceo") return CONFIG.ceo;
-  return allMembers().find((m) => m.id === id) || null;
+  const e = teamEntries().find((x) => x.id === id);
+  return e ? entryToMember(e) : null;
 }
 function avatarHtml(mOrId, size) {
   const m = typeof mOrId === "string" ? memberById(mOrId) : mOrId;
@@ -1285,7 +1510,7 @@ function holdItem(key) {
 function buildInboxItems() {
   const now = Date.now();
   const items = [];
-  CONFIG.rooms.forEach((room) => {
+  effectiveRooms().forEach((room) => {
     const msgs = roomMessages(room.id);
     if (!msgs.length) return;
     let lastCeoTs = 0;
@@ -1345,31 +1570,33 @@ function renderHello() {
 function renderSideNav() {
   const pendingRooms = {};
   buildInboxItems().filter((it) => !isHeld(it.key) && it.kind === "msg").forEach((it) => { pendingRooms[it.room] = true; });
-  const list = [{ id: "home", tabLabel: "홈 브리핑", icon: ICONS.home }].concat(
-    CONFIG.rooms.map((r) => ({
-      id: r.id, tabLabel: r.tabLabel,
-      icon: r.id === "general" ? ICONS.chat : (r.id === "ceo" ? ICONS.ceo : (r.id === "content" ? ICONS.content : (r.id === "housing" ? ICONS.housing : ICONS.finance))),
-      tone: roomTone(r).ink
-    }))
-  );
-  $("side-nav").innerHTML = list.map((t) =>
+  const itemHtml = (t) =>
     '<button type="button" class="side-item ' + (state.tab === t.id ? "is-on" : "") + '" data-tab="' + esc(t.id) + '"' +
       (state.tab === t.id ? ' aria-current="page"' : "") + '>' +
       '<span class="ico" style="color:' + esc(t.tone || "#5E4638") + '">' + t.icon + "</span>" +
       "<span>" + esc(t.tabLabel) + "</span>" +
       (pendingRooms[t.id] ? '<span class="unread" aria-label="확인할 메시지 있음"></span>' : "") +
-    "</button>"
-  ).join("");
+    "</button>";
+  let html = itemHtml({ id: "home", tabLabel: "홈 브리핑", icon: ICONS.home });
+  groupRooms(visibleRooms()).forEach((g) => {
+    if (g.name) html += '<div class="side-group">' + esc(g.name) + "</div>";
+    html += g.rooms.map((r) => itemHtml({ id: r.id, tabLabel: r.tabLabel, icon: roomIcon(r), tone: roomTone(r).ink })).join("");
+  });
+  html += '<button type="button" class="side-edit" data-open-modal="menu">✎ 메뉴 편집</button>';
+  $("side-nav").innerHTML = html;
 }
 
 function renderRoomChips() {
-  const list = [{ id: "home", tabLabel: "홈", dot: "" }].concat(CONFIG.rooms.map((r) => ({
-    id: r.id, tabLabel: r.tabLabel, dot: roomTone(r).dot
-  })));
-  $("room-chips").innerHTML = list.map((t) =>
+  const chip = (t) =>
     '<button type="button" class="room-chip ' + (state.tab === t.id ? "is-on" : "") + '" data-tab="' + esc(t.id) + '">' +
-      (t.dot ? '<i class="dot" style="background:' + esc(t.dot) + '"></i>' : "") + esc(t.tabLabel) + "</button>"
-  ).join("");
+      (t.dot ? '<i class="dot" style="background:' + esc(t.dot) + '"></i>' : "") + esc(t.tabLabel) + "</button>";
+  let html = chip({ id: "home", tabLabel: "홈" });
+  groupRooms(visibleRooms()).forEach((g) => {
+    if (g.name) html += '<span class="chip-group">' + esc(g.name) + "</span>";
+    html += g.rooms.map((r) => chip({ id: r.id, tabLabel: r.tabLabel, dot: roomTone(r).dot })).join("");
+  });
+  html += '<button type="button" class="room-chip chip-edit" data-open-modal="menu">✎ 메뉴 편집</button>';
+  $("room-chips").innerHTML = html;
 }
 
 function renderTabbar() {
@@ -1434,14 +1661,6 @@ function itemPeople(it) {
 
 function cardHtml(it) {
   const held = isHeld(it.key);
-  const replyOpen = state.replyOpen === it.key;
-  const replyForm = replyOpen
-    ? '<form class="reply-form" data-reply-form="' + esc(it.key) + '">' +
-        '<input type="text" class="reply-input" data-reply-input="' + esc(it.key) + '" maxlength="500" value="' + esc(state.replyDrafts[it.key] || "") + '" placeholder="답변을 적어 주세요" aria-label="답변 내용">' +
-        '<button type="submit" class="clay-btn btn-mint btn-sm">보내기</button>' +
-        '<button type="button" class="clay-btn btn-soft btn-sm" data-reply-cancel="' + esc(it.key) + '">취소</button>' +
-      "</form>"
-    : "";
   const people = itemPeople(it);
   const avatarStack = '<span class="avatar-stack">' +
     people.shown.map((id) => avatarHtml(id, 30)).join("") +
@@ -1460,16 +1679,16 @@ function cardHtml(it) {
     const m = it.msg;
     const sender = m.sender || "팀원";
     return '<article class="card" data-item-key="' + esc(it.key) + '">' +
-        '<h3 class="card-title">' + esc(msgTitle(m)) + "</h3>" +
+        '<h3 class="card-title" data-open-request="' + esc(it.key) + '">' + esc(msgTitle(m)) + "</h3>" +
         '<div class="card-badges">' +
           '<span class="badge ' + rt.badge + '">' + esc(room.tabLabel) + "</span>" +
           '<span class="badge badge-coral">확인 요청</span>' +
           (held ? '<span class="badge badge-gray">보류 중</span>' : "") +
           '<span class="card-time">' + esc(timeAgo(it.ts)) + "</span>" +
         "</div>" +
-        '<p class="card-text">' + esc(m.text || "") + "</p>" +
+        '<p class="card-text" data-open-request="' + esc(it.key) + '">' + esc(m.text || "") + "</p>" +
         '<div class="card-people">' + avatarStack + '<span class="who">' + esc(sender) + " · " + esc(timeLabel(it.ts)) + "</span></div>" +
-        actions + replyForm +
+        actions +
       "</article>";
   }
   const t = it.task;
@@ -1478,16 +1697,16 @@ function cardHtml(it) {
   const owner = memberById(t.owner);
   const ownerName = t.owner === "ceo" ? CONFIG.ceo.name + " 님" : (owner ? memberShort(owner) : (t.owner || "팀"));
   return '<article class="card" data-item-key="' + esc(it.key) + '">' +
-      '<h3 class="card-title">' + esc(t.title) + "</h3>" +
+      '<h3 class="card-title" data-open-request="' + esc(it.key) + '">' + esc(t.title) + "</h3>" +
       '<div class="card-badges">' +
         '<span class="badge ' + (stKey === "working" ? "badge-mint" : "badge-lav") + '">' + esc(stMeta.label) + "</span>" +
         '<span class="badge badge-peach">담당 · ' + esc(ownerName) + "</span>" +
         (held ? '<span class="badge badge-gray">보류 중</span>' : "") +
         '<span class="card-time">' + esc(timeAgo(it.ts)) + "</span>" +
       "</div>" +
-      '<p class="card-text">' + esc(dateLabel(t.createdAt) + " " + timeLabel(t.createdAt)) + "에 맡긴 일이에요. 확인했어요를 누르면 완료로 정리돼요.</p>" +
+      '<p class="card-text" data-open-request="' + esc(it.key) + '">' + esc(dateLabel(t.createdAt) + " " + timeLabel(t.createdAt)) + "에 맡긴 일이에요. 확인했어요를 누르면 완료로 정리돼요.</p>" +
       '<div class="card-people">' + avatarStack + '<span class="who">' + esc(ownerName) + "</span></div>" +
-      actions + replyForm +
+      actions +
     "</article>";
 }
 
@@ -1520,22 +1739,7 @@ function renderCards() {
   } else {
     html = list.map(cardHtml).join("") + heldShown.map(cardHtml).join("");
   }
-  const activeEl = document.activeElement;
-  const hadReplyFocus = !!(activeEl && activeEl.matches && activeEl.matches("[data-reply-input]"));
-  const wantFocus = state.replyOpen && (state.focusReply || hadReplyFocus);
   $("inbox-grid").innerHTML = html;
-
-  if (wantFocus) {
-    const el = $("inbox-grid").querySelector("[data-reply-input]");
-    if (el && el.getAttribute("data-reply-input") === state.replyOpen) {
-      try {
-        el.focus();
-        const len = el.value.length;
-        el.setSelectionRange(len, len);
-      } catch (e) { /* 무시 */ }
-    }
-  }
-  state.focusReply = null;
 
   // 보류한 안건 다시 보기
   const toggle = $("held-toggle");
@@ -1556,7 +1760,7 @@ function teamRowHtml(m) {
       '<span class="team-info">' +
         "<b>" + esc(memberLabel(m)) + "</b>" +
         '<span class="duty">' + esc(m.duty || m.role || "AI") + "</span>" +
-        '<span class="note">' + esc(st.note || "아직 올린 소식이 없어요") + "</span>" +
+        '<span class="note">' + esc(m.memo || st.note || "아직 올린 소식이 없어요") + "</span>" +
       "</span>" +
       '<span class="state-pill s-' + esc(st.state) + '"><i></i>' + esc(meta.label) + "</span>" +
     "</button>";
@@ -1573,7 +1777,7 @@ function renderTeam() {
 
 function renderNews() {
   const rows = [];
-  CONFIG.rooms.forEach((r) => {
+  visibleRooms().forEach((r) => {
     roomMessages(r.id).forEach((m) => rows.push({ room: r, m: m }));
   });
   rows.sort((a, b) => (b.m.ts || 0) - (a.m.ts || 0));
@@ -1596,7 +1800,12 @@ function renderNews() {
 
 function renderRooms() {
   const tKey = todayKey();
-  $("room-list").innerHTML = CONFIG.rooms.map((room) => {
+  const rooms = visibleRooms();
+  if (!rooms.length) {
+    $("room-list").innerHTML = '<div class="empty"><span class="big">🌸</span>보이는 대화방이 없어요.<br>메뉴 편집에서 방을 다시 보이게 해 주세요.</div>';
+    return;
+  }
+  const cardFor = (room) => {
     const msgs = roomMessages(room.id);
     const last = msgs[msgs.length - 1];
     const today = msgs.filter((m) => dayKey(m.ts) === tKey).length;
@@ -1610,7 +1819,13 @@ function renderRooms() {
         "</span>" +
         '<span class="room-time">' + (last ? esc(timeAgo(last.ts)) : "—") + "</span>" +
       "</button>";
-  }).join("");
+  };
+  $("room-list").innerHTML = groupRooms(rooms).map((g) =>
+    '<section class="room-group">' +
+      (g.name ? '<div class="room-group-head"><span>' + esc(g.name) + '</span><span class="cnt">' + g.rooms.length + "개</span></div>" : "") +
+      '<div class="room-list">' + g.rooms.map(cardFor).join("") + "</div>" +
+    "</section>"
+  ).join("");
 }
 
 function renderOwnerSelect(members) {
@@ -1706,6 +1921,7 @@ function renderFeed() {
       html += '<div class="day"><span>' + esc((dk === tKey ? "오늘 · " : "") + dateLabel(ts)) + "</span></div>";
     }
     const isMe = isCeoMsg(m);
+    const isTarget = !!(state.focusTarget && state.focusTarget.room === room.id && state.focusTarget.key === String(m.key || "") && Date.now() < state.focusTarget.until);
     let avatar;
     if (isMe) {
       avatar = '<span class="avatar av-ceo" aria-hidden="true">소</span>';
@@ -1716,7 +1932,7 @@ function renderFeed() {
       avatar = '<span class="avatar ' + avatarClass(tone) + '" aria-hidden="true">' + esc(initial) + "</span>";
     }
     const role = m.role ? '<span class="role">' + esc(m.role) + "</span>" : "";
-    html += '<div class="msg' + (isMe ? " is-me" : "") + '">' +
+    html += '<div class="msg' + (isMe ? " is-me" : "") + (isTarget ? " is-target" : "") + '" data-msg-key="' + esc(m.key || "") + '">' +
         avatar +
         '<div class="msg-body">' +
           '<div class="msg-sender">' + esc(m.sender || "익명") + role + "</div>" +
@@ -1725,9 +1941,13 @@ function renderFeed() {
         "</div></div>";
   });
   const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 90;
+  const sameRoom = feed.dataset.room === room.id;
+  const prevTop = feed.scrollTop;
   feed.innerHTML = html;
-  if (nearBottom || feed.dataset.room !== room.id) {
+  if (nearBottom || !sameRoom) {
     feed.scrollTop = feed.scrollHeight;
+  } else {
+    feed.scrollTop = prevTop;
   }
   feed.dataset.room = room.id;
 }
@@ -1772,7 +1992,7 @@ function requireDb() {
 
 function switchTab(tabId) {
   if (tabId === "floor") tabId = "home";
-  const isRoom = CONFIG.rooms.some((r) => r.id === tabId);
+  const isRoom = effectiveRooms().some((r) => r.id === tabId);
   const valid = tabId === "home" || tabId === "rooms" || tabId === "tasks" || tabId === "manage" || isRoom;
   if (!valid) tabId = "home";
   if (isRoom) state.lastRoom = tabId;
@@ -1948,23 +2168,55 @@ function holdInboxItem(key) {
   }
 }
 
-function submitReply(key) {
+/* 카드의 답변하기 / 본문 탭 → 요청이 올라온 대화방으로 이동해 전체 내용을 읽고 답하게 한다 */
+function requestTarget(it) {
+  if (!it) return null;
+  if (it.kind === "msg") return { room: it.room, msgKey: it.msg && it.msg.key ? String(it.msg.key) : "" };
+  return { room: "ceo", msgKey: "" }; // 맡긴 일은 대표실에서 이어서 답해요
+}
+
+function centerFeedOn(feed, el) {
+  const fRect = feed.getBoundingClientRect();
+  const mRect = el.getBoundingClientRect();
+  const pad = 12;
+  const delta = mRect.top - fRect.top;
+  const top = el.offsetHeight >= feed.clientHeight - pad * 2
+    ? feed.scrollTop + delta - pad
+    : feed.scrollTop + delta - Math.max(pad, (feed.clientHeight - el.offsetHeight) / 2);
+  const max = Math.max(0, feed.scrollHeight - feed.clientHeight);
+  feed.scrollTop = Math.max(0, Math.min(max, top));
+}
+
+function clearFocusTarget() {
+  state.focusTarget = null;
+  const feed = $("feed");
+  if (feed) Array.from(feed.querySelectorAll(".msg.is-target")).forEach((n) => n.classList.remove("is-target"));
+}
+
+function openInboxItem(key) {
   const it = findInboxItem(key);
-  const reply = String(state.replyDrafts[key] || "").trim();
-  if (!reply) { toast("답장 내용을 적어 주세요"); return; }
-  if (!it) { toast("이미 처리된 안건이에요"); state.replyOpen = null; renderCards(); return; }
-  if (state.busyActions[key] || !requireDb()) return;
-  state.busyActions[key] = true;
-  const p = it.kind === "msg"
-    ? sendCeoMessage(it.room, reply)
-    : sendCeoMessage("ceo", "📌 " + it.task.title + " — " + reply);
-  p.then(() => {
-    delete state.replyDrafts[key];
-    state.replyOpen = null;
-    renderCards();
-    toast("답변을 보냈어요 ✓");
-  }).catch((err) => toast("답변을 보내지 못했어요: " + err.message))
-    .finally(() => { delete state.busyActions[key]; });
+  if (!it) { toast("이미 처리된 안건이에요"); return; }
+  const target = requestTarget(it);
+  if (!target) return;
+  clearTimeout(openInboxItem.timer);
+  clearFocusTarget();
+  state.focusTarget = target.msgKey ? { room: target.room, key: target.msgKey, until: Date.now() + TARGET_GLOW_MS } : null;
+  switchTab(target.room);
+  const feed = $("feed");
+  const el = target.msgKey && feed
+    ? Array.from(feed.querySelectorAll("[data-msg-key]")).find((n) => n.dataset.msgKey === target.msgKey) || null
+    : null;
+  if (el) {
+    centerFeedOn(feed, el);
+    el.classList.add("is-target");
+    openInboxItem.timer = setTimeout(clearFocusTarget, TARGET_GLOW_MS);
+  } else if (it.kind === "task") {
+    toast("📌 맡긴 일은 대표실에서 이어서 답해요");
+  }
+  const input = $("memo-input");
+  if (input) {
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  }
 }
 
 /* ── 모달 ── */
@@ -1974,11 +2226,347 @@ function closeModal(el) {
   el.hidden = true;
   if (!document.querySelector(".modal:not([hidden])")) document.body.style.overflow = "";
   if (el.id === "modal-invite") { state.pendingMemberRemove = null; renderInviteList(); }
+  if (el.id === "modal-menu") { state.menuDraft = null; state.pendingMenuDelete = null; }
+  if (el.id === "modal-team") { state.teamDraft = null; state.pendingTeamDelete = null; }
+}
+
+/* ── 방 메뉴 편집 ── */
+function openMenuEditor() {
+  state.menuDraft = normalizeMenuConfig(state.menuConfig).rooms.map((r) => Object.assign({}, r));
+  state.pendingMenuDelete = null;
+  renderMenuEditor();
+  openModal($("modal-menu"));
+}
+function menuDatalistHtml(draft) {
+  const names = [];
+  draft.forEach((r) => { const g = cleanStr(r.group, 20); if (g && names.indexOf(g) < 0) names.push(g); });
+  DEFAULT_GROUPS_HINT.forEach((g) => { if (names.indexOf(g) < 0) names.push(g); });
+  return names.map((g) => '<option value="' + esc(g) + '"></option>').join("");
+}
+function renderMenuEditor() {
+  const draft = state.menuDraft || [];
+  if ($("menu-group-options")) $("menu-group-options").innerHTML = menuDatalistHtml(draft);
+  const list = $("menu-list");
+  if (!list) return;
+  list.innerHTML = draft.map((r, i) => {
+    const hidden = !!r.hidden;
+    return '<div class="menu-item' + (hidden ? " is-hidden" : "") + '" data-menu-idx="' + i + '">' +
+      '<div class="menu-item-top">' +
+        '<span class="menu-item-id"><b>' + esc(r.label || "이름 없음") + "</b> · " + esc(r.id) + (r.custom ? " · 새 방" : "") + "</span>" +
+        '<button type="button" class="menu-icobtn" data-menu-up="' + i + '" aria-label="위로 옮기기"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+        '<button type="button" class="menu-icobtn" data-menu-down="' + i + '" aria-label="아래로 옮기기"' + (i === draft.length - 1 ? " disabled" : "") + ">↓</button>" +
+        '<button type="button" class="menu-icobtn' + (hidden ? " is-on" : "") + '" data-menu-toggle="' + i + '">' + (hidden ? "다시 보이기" : "숨기기") + "</button>" +
+        (r.custom ? '<button type="button" class="menu-icobtn btn-del" data-menu-del="' + i + '">지우기</button>' : "") +
+      "</div>" +
+      (state.pendingMenuDelete === r.id
+        ? '<div class="confirm-row"><span>이 메뉴를 지울까요?</span><b>' + esc(r.label || r.id) + "</b>" +
+            '<button type="button" class="clay-btn btn-danger btn-sm" data-menu-del-ok="' + i + '">지우기</button>' +
+            '<button type="button" class="clay-btn btn-soft btn-sm" data-menu-del-cancel="1">취소</button></div>'
+        : "") +
+      '<div class="menu-fields">' +
+        '<div class="menu-field"><label>표시 이름</label><input type="text" data-menu-field="label" maxlength="30" value="' + esc(r.label || "") + '" placeholder="예: 청약·생활" aria-label="표시 이름"></div>' +
+        '<div class="menu-field"><label>부제</label><input type="text" data-menu-field="sub" maxlength="60" value="' + esc(r.sub || "") + '" placeholder="방 설명 한 줄" aria-label="부제"></div>' +
+        '<div class="menu-field"><label>묶음 (그룹)</label><input type="text" data-menu-field="group" list="menu-group-options" maxlength="20" value="' + esc(r.group || "") + '" placeholder="예: 업무 · 비우면 묶지 않음" aria-label="묶음"></div>' +
+      "</div>" +
+    "</div>";
+  }).join("");
+}
+function menuDraftMove(idx, dir) {
+  const arr = state.menuDraft; if (!arr) return;
+  const j = idx + dir; if (j < 0 || j >= arr.length) return;
+  const moved = arr.splice(idx, 1)[0]; arr.splice(j, 0, moved);
+  renderMenuEditor();
+}
+function menuDraftToggle(idx) {
+  const r = state.menuDraft && state.menuDraft[idx]; if (!r) return;
+  r.hidden = !r.hidden; renderMenuEditor();
+}
+function menuDraftDelete(idx) {
+  const arr = state.menuDraft; if (!arr) return;
+  const r = arr[idx]; if (!r || !r.custom) return;
+  arr.splice(idx, 1); state.pendingMenuDelete = null; renderMenuEditor();
+}
+function menuDraftAdd() {
+  const arr = state.menuDraft; if (!arr) return;
+  const customCount = arr.filter((r) => r.custom).length;
+  const lastGroup = arr.length ? (arr[arr.length - 1].group || "") : "";
+  arr.push({ id: "custom-" + Date.now().toString(36), label: "새 방", sub: "", group: lastGroup, hidden: false, custom: true, tone: TONE_KEYS[customCount % 6] });
+  renderMenuEditor();
+  const items = $("menu-list").querySelectorAll(".menu-item");
+  const last = items[items.length - 1];
+  if (last) {
+    try { last.scrollIntoView({ block: "nearest" }); } catch (e) { /* 무시 */ }
+    const inp = last.querySelector('[data-menu-field="label"]');
+    if (inp) { inp.focus(); try { inp.select(); } catch (e) { /* 무시 */ } }
+  }
+}
+function menuDraftReset() {
+  state.menuDraft = defaultMenuRooms();
+  state.pendingMenuDelete = null;
+  renderMenuEditor();
+  toast("기본 메뉴로 되돌렸어요. 저장하기를 누르면 적용돼요");
+}
+function collectMenuDraft() {
+  const draft = state.menuDraft || [];
+  for (let i = 0; i < draft.length; i++) {
+    if (!cleanStr(draft[i].label, 30)) { toast("방 이름을 적어 주세요"); return null; }
+    if (draft[i].custom && !/^custom-[A-Za-z0-9_-]{1,32}$/.test(String(draft[i].id || ""))) { toast("새 방 ID를 만들지 못했어요. 다시 추가해 주세요"); return null; }
+  }
+  return normalizeMenuConfig({ rooms: draft });
+}
+function saveMenuConfig() {
+  const cfg = collectMenuDraft(); if (!cfg) return;
+  if (!requireDb()) return;
+  db.ref(wsPath("menuConfig")).set(cfg).then(() => {
+    state.menuConfig = cfg;
+    saveLocalJson(MENU_STORAGE, cfg);
+    renderAll(); refreshIntegration();
+    closeModal($("modal-menu"));
+    toast("메뉴를 저장했어요 ✓");
+  }).catch((err) => toast("메뉴를 저장하지 못했어요: " + err.message));
+}
+
+/* ── AI 팀원 편집 ── */
+function openTeamEditor() {
+  state.teamDraft = teamEntries().map((e) => Object.assign({}, e));
+  state.pendingTeamDelete = null;
+  renderTeamEditor();
+  openModal($("modal-team"));
+}
+function toneOptionsHtml(sel) {
+  return TONE_KEYS.map((k) => '<option value="' + k + '"' + (k === sel ? " selected" : "") + ">" + esc(TONE_LABELS[k]) + "</option>").join("");
+}
+function renderTeamEditor() {
+  const draft = state.teamDraft || [];
+  const list = $("team-edit-list");
+  if (!list) return;
+  list.innerHTML = draft.map((m, i) => {
+    const hidden = !!m.hidden;
+    return '<div class="menu-item team-item' + (hidden ? " is-hidden" : "") + '" data-team-idx="' + i + '">' +
+      '<div class="menu-item-top">' +
+        '<span class="menu-item-id"><b>' + esc(m.displayName || "이름 없음") + "</b> · " + esc(m.id || "ID 없음") + (m.custom ? " · 새 AI" : "") + "</span>" +
+        '<button type="button" class="menu-icobtn' + (hidden ? " is-on" : "") + '" data-team-toggle="' + i + '">' + (hidden ? "다시 보이기" : "숨기기") + "</button>" +
+        (m.custom ? '<button type="button" class="menu-icobtn btn-del" data-team-del="' + i + '">지우기</button>' : "") +
+      "</div>" +
+      (state.pendingTeamDelete === m.id
+        ? '<div class="confirm-row"><span>이 AI를 지울까요?</span><b>' + esc(m.displayName || m.id) + "</b>" +
+            '<button type="button" class="clay-btn btn-danger btn-sm" data-team-del-ok="' + i + '">지우기</button>' +
+            '<button type="button" class="clay-btn btn-soft btn-sm" data-team-del-cancel="1">취소</button></div>'
+        : "") +
+      '<div class="menu-fields">' +
+        (m.custom ? '<div class="menu-field"><label>AI ID (영문, 메시지 senderId)</label><input type="text" data-team-field="id" maxlength="24" value="' + esc(m.id || "") + '" placeholder="예: gemini" aria-label="AI ID" autocapitalize="off" spellcheck="false"></div>' : "") +
+        '<div class="menu-field"><label>표시 이름</label><input type="text" data-team-field="displayName" maxlength="30" value="' + esc(m.displayName || "") + '" placeholder="예: 지니 (피클)" aria-label="표시 이름"></div>' +
+        '<div class="menu-field"><label>역할 (담당)</label><input type="text" data-team-field="duty" maxlength="40" value="' + esc(m.duty || "") + '" placeholder="예: 외부 · 일정" aria-label="역할"></div>' +
+        '<div class="menu-field"><label>담당 메모</label><input type="text" data-team-field="memo" maxlength="60" value="' + esc(m.memo || "") + '" placeholder="비우면 AI가 올린 최신 소식을 보여줘요" aria-label="담당 메모"></div>' +
+        '<div class="menu-field-row">' +
+          '<div class="menu-field"><label>이니셜</label><input type="text" data-team-field="initial" maxlength="2" value="' + esc(m.initial || "") + '" placeholder="예: 지 · 🤖" aria-label="이니셜" maxlength="2"></div>' +
+          '<div class="menu-field"><label>색상</label><select data-team-field="tone" aria-label="색상">' + toneOptionsHtml(m.tone) + "</select></div>" +
+        "</div>" +
+      "</div>" +
+    "</div>";
+  }).join("");
+}
+function teamDraftToggle(i) {
+  const m = state.teamDraft && state.teamDraft[i]; if (!m) return;
+  m.hidden = !m.hidden; renderTeamEditor();
+}
+function teamDraftDelete(i) {
+  const arr = state.teamDraft; if (!arr) return;
+  const m = arr[i]; if (!m || !m.custom) return;
+  arr.splice(i, 1); state.pendingTeamDelete = null; renderTeamEditor();
+}
+function teamDraftAdd() {
+  const arr = state.teamDraft; if (!arr) return;
+  arr.push({ id: "", name: "", displayName: "", duty: "", role: "AI", initial: "", tone: TONE_KEYS[(arr.length + 2) % 6], memo: "", hidden: false, custom: true });
+  renderTeamEditor();
+  const items = $("team-edit-list").querySelectorAll(".team-item");
+  const last = items[items.length - 1];
+  if (last) {
+    try { last.scrollIntoView({ block: "nearest" }); } catch (e) { /* 무시 */ }
+    const inp = last.querySelector('[data-team-field="id"]');
+    if (inp) inp.focus();
+  }
+}
+function teamDraftReset() {
+  state.teamDraft = defaultTeamEntries();
+  state.pendingTeamDelete = null;
+  renderTeamEditor();
+  toast("기본 팀원으로 되돌렸어요. 저장하기를 누르면 적용돼요");
+}
+function teamDraftQuick(preset) {
+  const presets = {
+    dots: { id: "dots", displayName: "Dots (ChatGPT)", duty: "커스텀 GPT · 대화 보조", role: "ChatGPT", initial: "D", tone: "sky", memo: "" },
+    gemini: { id: "gemini", displayName: "제미나이 (Gemini)", duty: "요약 · 아이디어 보조", role: "Gemini", initial: "제", tone: "lav", memo: "" }
+  };
+  const p = presets[preset]; const arr = state.teamDraft; if (!p || !arr) return;
+  const ex = arr.findIndex((m) => String(m.id || "").trim().toLowerCase() === p.id);
+  if (ex >= 0) {
+    if (arr[ex].hidden) { arr[ex].hidden = false; renderTeamEditor(); toast(p.displayName + " 님을 다시 보이게 했어요"); return; }
+    const items = $("team-edit-list").querySelectorAll(".team-item");
+    if (items[ex]) { try { items[ex].scrollIntoView({ block: "nearest" }); } catch (e) { /* 무시 */ } }
+    toast(p.displayName + " 님은 이미 팀원에 있어요");
+    return;
+  }
+  arr.push(Object.assign({ name: "", memo: "", hidden: false, custom: true }, p));
+  renderTeamEditor();
+  const items = $("team-edit-list").querySelectorAll(".team-item");
+  const last = items[items.length - 1];
+  if (last) { try { last.scrollIntoView({ block: "nearest" }); } catch (e) { /* 무시 */ } }
+  toast(p.displayName + " 님을 팀원에 더했어요. 저장하기를 누르면 적용돼요");
+}
+function collectTeamDraft() {
+  const draft = state.teamDraft || [];
+  const out = []; const seen = {};
+  for (let i = 0; i < draft.length; i++) {
+    const m = draft[i];
+    const id = String(m.id || "").trim().toLowerCase();
+    const display = cleanStr(m.displayName, 30);
+    if (!display) { toast("AI 표시 이름을 적어 주세요"); return null; }
+    if (m.custom && (!/^[a-z0-9][a-z0-9_-]{0,23}$/.test(id) || id === "ceo")) { toast("새 AI의 ID를 영문 소문자·숫자로 적어 주세요 (예: gemini)"); return null; }
+    if (seen[id]) { toast("AI ID가 겹쳐요: " + id); return null; }
+    seen[id] = true;
+    out.push({
+      id: id, name: (display.split(/[(（]/)[0].trim() || display).slice(0, 20), displayName: display,
+      duty: cleanStr(m.duty, 40), role: cleanStr(m.role, 20) || "AI",
+      initial: cleanStr(m.initial, 2) || display.slice(0, 1),
+      tone: CONFIG.tones[m.tone] ? m.tone : (m.tone === "extra" ? "extra" : "lav"),
+      memo: cleanStr(m.memo, 60), hidden: !!m.hidden
+    });
+  }
+  return { members: out };
+}
+function saveTeamConfig() {
+  const cfg = collectTeamDraft(); if (!cfg) return;
+  if (!requireDb()) return;
+  const removed = Object.keys(state.members || {}).filter((id) => !cfg.members.some((m) => m.id === id));
+  const jobs = [db.ref(wsPath("teamConfig")).set(cfg)];
+  removed.forEach((id) => { jobs.push(db.ref(wsPath("members/" + id)).remove()); jobs.push(db.ref(wsPath("status/" + id)).remove()); });
+  Promise.all(jobs).then(() => {
+    state.teamConfig = cfg;
+    saveLocalJson(TEAM_STORAGE, cfg);
+    renderAll(); refreshIntegration();
+    closeModal($("modal-team"));
+    toast("팀원 설정을 저장했어요 ✓");
+  }).catch((err) => toast("팀원 설정을 저장하지 못했어요: " + err.message));
+}
+
+/* ── 사람 초대 · 피클 공유 안내 ── */
+function workspaceKey() { return state.wsKey || ""; }
+function inviteShareHtml() {
+  const key = workspaceKey();
+  const url = CONFIG.githubPages;
+  const msg = "안녕하세요! 소피아 스튜디오예요. 아래 주소로 들어가서 입장 열쇠를 붙여넣으면 스튜디오를 함께 볼 수 있어요.\n주소: " + url + "\n입장 열쇠: " + (key || "(입장 후 불러와요)");
+  return '<p class="subhead">사람 초대 (가족·지인)</p>' +
+    (key ? "" : '<p class="note warn">먼저 입장 열쇠로 입장해 주세요.</p>') +
+    '<div class="kv"><span class="kv-k">웹 주소</span><span class="kv-v" id="inv-url">' + esc(url) + '</span><button type="button" class="copy-inline" data-copy-target="inv-url">복사</button></div>' +
+    '<div class="kv"><span class="kv-k">입장 열쇠</span><span class="kv-v" id="inv-key">' + esc(key || "—") + "</span>" + (key ? '<button type="button" class="copy-inline" data-copy-target="inv-key">복사</button>' : "") + "</div>" +
+    '<div class="code"><pre id="inv-msg">' + esc(msg) + '</pre><button type="button" class="copy" data-copy-target="inv-msg">복사</button></div>' +
+    '<p class="subhead">피클 미니앱으로 보여 주기</p>' +
+    '<p class="note">미니앱 화면 위쪽 <b>⋯ 메뉴 → 공유</b>에서 초대를 켜면 돼요.<br>· <b>함께 사용</b>: 초대받은 사람도 보고 고칠 수 있어요<br>· <b>보기 전용</b>: 초대받은 사람은 보기만 해요<br>초대받은 분은 피클 앱에서 초대를 수락하면 열려요. 위 <b>웹 주소</b>는 브라우저로 보기만 할 때도 쓸 수 있어요.</p>';
+}
+function renderInviteShare() {
+  const el = $("invite-share");
+  if (el) el.innerHTML = inviteShareHtml();
 }
 
 /* ── AI 연동 안내 ── */
 function refreshIntegration() {
-  $("integration-body").innerHTML = buildIntegrationBody();
+  const body = $("integration-body");
+  if (body) body.innerHTML = buildIntegrationBody();
+  renderInviteShare();
+}
+
+function makeAiPrompt(aiId, aiName, base, roomsTxt) {
+  const others = teamEntries().filter((m) => !m.hidden).map((m) => m.id + "=" + m.name).join(", ");
+  const init = String(aiName || "?").trim().slice(0, 1) || "?";
+  const lines = [];
+  if (aiId === "gemini") {
+    lines.push("소피아 스튜디오 웹 주소: " + CONFIG.githubPages);
+    lines.push("입장 열쇠(워크스페이스 ID): " + (workspaceKey() || "(열쇠를 불러오는 중)"));
+    lines.push("");
+  }
+  lines.push("너는 '소피아 스튜디오'(1인 AI 오피스)의 " + aiName + " 멤버다. 일을 시작하거나 마칠 때마다 아래 REST API로 보고해.");
+  lines.push("내 id: " + aiId + "  (팀원 id: " + others + ")");
+  lines.push("기본 주소(입장 열쇠 포함): " + base);
+  lines.push("방 id: " + (roomsTxt || "general"));
+  lines.push("");
+  lines.push("1) 작업 시작:  PATCH " + base + "/status/" + aiId + ".json");
+  lines.push('   {"state":"working","note":"하는 일 한 줄","updatedAt":<현재 ms>}');
+  lines.push("2) 작업 완료:  PATCH " + base + "/status/" + aiId + ".json");
+  lines.push('   {"state":"done","note":"결과 한 줄","updatedAt":<현재 ms>}');
+  lines.push("3) 협업 메모:  POST " + base + "/rooms/general/messages.json");
+  lines.push('   {"sender":"' + aiName + '","senderId":"' + aiId + '","initial":"' + init + '","role":"AI","text":"내용","ts":<현재 ms>}');
+  lines.push("4) 할 일 등록: POST " + base + "/tasks.json");
+  lines.push('   {"title":"할 일","owner":"' + aiId + '","status":"todo","createdAt":<현재 ms>}');
+  lines.push("");
+  lines.push("대표 확인·승인이 필요한 요청을 올릴 때는 제목이나 첫 줄에 '확인 요청', '여쭐것', '결정', '선택' 같은 말을 넣어 줘. 홈 브리핑의 '확인할 일' 카드에 바로 잡혀.");
+  lines.push("민감한 개인정보(주소·전화번호·계좌 등)는 절대 올리지 마.");
+  return lines.join("\n");
+}
+
+function makeDotsOpenApi(base, roomIds) {
+  const rooms = (roomIds && roomIds.length ? roomIds : ["general", "ceo", "content", "housing", "finance"]);
+  const roomParam = { name: "room", "in": "path", required: true, description: "대화방 id", schema: { type: "string", enum: rooms } };
+  return JSON.stringify({
+    openapi: "3.1.0",
+    info: { title: "소피아 스튜디오 Dots 연동", version: "1.0.0", description: "소피아 스튜디오(Firebase RTDB)의 방 메시지를 읽고, Dots 이름으로 글을 남기고, 상태를 바꿉니다." },
+    servers: [{ url: base }],
+    paths: {
+      "/rooms/{room}/messages.json": {
+        get: {
+          operationId: "getRoomMessages", summary: "방 메시지 조회", description: "대화방의 메시지 목록을 읽습니다. 응답은 메시지 키 → 메시지 객체입니다.",
+          parameters: [roomParam],
+          responses: { "200": { description: "메시지 목록", content: { "application/json": { schema: { type: "object", additionalProperties: { $ref: "#/components/schemas/Message" } } } } } }
+        },
+        post: {
+          operationId: "postDotsMessage", summary: "Dots 이름으로 메시지 작성", description: "대화방에 Dots(dots) 이름으로 메시지를 남깁니다.",
+          parameters: [roomParam],
+          requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/NewMessage" } } } },
+          responses: { "200": { description: "생성된 메시지 키", content: { "application/json": { schema: { type: "object", properties: { name: { type: "string", description: "새 메시지 키" } } } } } } }
+        }
+      },
+      "/status/dots.json": {
+        put: {
+          operationId: "updateDotsStatus", summary: "Dots 상태 업데이트", description: "팀원 근황에 보이는 Dots의 상태를 바꿉니다.",
+          requestBody: { required: true, content: { "application/json": { schema: { $ref: "#/components/schemas/Status" } } } },
+          responses: { "200": { description: "업데이트된 상태", content: { "application/json": { schema: { $ref: "#/components/schemas/Status" } } } } }
+        }
+      }
+    },
+    components: {
+      schemas: {
+        Message: { type: "object", properties: { sender: { type: "string" }, senderId: { type: "string" }, initial: { type: "string" }, role: { type: "string" }, text: { type: "string" }, ts: { type: "integer" } } },
+        NewMessage: { type: "object", required: ["sender", "senderId", "text"], properties: { sender: { type: "string", default: "Dots (ChatGPT)" }, senderId: { type: "string", default: "dots" }, initial: { type: "string", default: "D" }, role: { type: "string", default: "AI" }, text: { type: "string", description: "메시지 내용" }, ts: { type: "integer", description: "현재 시각 (epoch ms)" } } },
+        Status: { type: "object", required: ["state"], properties: { state: { type: "string", enum: ["working", "done", "idle"] }, note: { type: "string", description: "한 줄 메모" }, updatedAt: { type: "integer", description: "현재 시각 (epoch ms)" } } }
+      }
+    }
+  }, null, 2);
+}
+
+function makeDotsPrompt(roomsTxt) {
+  return "너는 '소피아 스튜디오'(1인 AI 오피스)의 'Dots' 멤버다. 연결된 Actions로 스튜디오를 읽고 보고해.\n" +
+    "- 내 id: dots  (팀원 id: " + teamEntries().filter((m) => !m.hidden).map((m) => m.id + "=" + m.name).join(", ") + ")\n" +
+    "- 방: " + (roomsTxt || "general") + "\n" +
+    "- 새 소식 확인: getRoomMessages로 방 메시지를 읽고 핵심을 요약해.\n" +
+    "- 보고 남기기: postDotsMessage로 sender \"Dots (ChatGPT)\", senderId \"dots\", initial \"D\", role \"AI\", ts 현재 epoch ms를 널어 남겨.\n" +
+    "- 작업 시작/완료: updateDotsStatus로 state \"working\" / \"done\" / \"idle\", note 한 줄, updatedAt 현재 epoch ms를 보내.\n" +
+    "- 대표 확인·승인이 필요한 요청은 첫 줄에 '확인 요청'을 넣어 줘.\n" +
+    "- 민감한 개인정보(주소·전화번호·계좌)는 올리지 마.";
+}
+
+function makeWorkspaceGuide() {
+  return "소피아 스튜디오 웹 주소: " + CONFIG.githubPages + "\n" +
+    "워크스페이스 ID(입장 열쇠): " + (workspaceKey() || "(열쇠를 불러오는 중)") + "\n" +
+    "안내: 웹 주소를 열고 입장 열쇠를 붙여넣으면 스튜디오를 볼 수 있어요.";
+}
+
+function makeGeminiPrompt(roomsTxt) {
+  return "너는 '소피아 스튜디오'(1인 AI 오피스)의 제미나이 멤버다. 제미나이는 스튜디오에 직접 글을 쓰기 어려우니, 내가 붙여넣는 스튜디오 대화를 읽고 아래를 해 줘.\n" +
+    "1) 대화 핵심을 3~5줄로 요약\n" +
+    "2) 결정이 필요한 일과 추천안을 정리\n" +
+    "3) 스튜디오에 전달할 답을 아래 형식으로 작성\n" +
+    "[스튜디오로 보낼 답]\n방: (" + (roomsTxt || "general") + ")\n보내는 사람: 제미나이 (Gemini) · gemini\n내용: (스튜디오에 그대로 붙여넣을 답)\n\n" +
+    "확인이 필요한 요청에는 첫 줄에 '확인 요청'을 넣어 줘. 민감한 개인정보(주소·전화번호·계좌)는 적지 마.";
 }
 
 function buildIntegrationBody() {
@@ -1998,6 +2586,45 @@ function buildIntegrationBody() {
     '<p class="subhead">' + esc(title) + "</p>" +
     '<div class="code"><pre id="' + id + '">' + esc(code) + "</pre>" +
     '<button type="button" class="copy" data-copy-target="' + id + '">복사</button></div>';
+
+  const key = workspaceKey();
+  const SPECIAL_AI = { dots: "ChatGPT (Dots)", gemini: "제미나이 (Gemini)" };
+  const tabEntries = teamEntries().filter((m) => !m.hidden);
+  const targets = [{ id: "all", label: "공통" }].concat(tabEntries.map((m) => ({ id: m.id, label: SPECIAL_AI[m.id] || m.name })));
+  ["dots", "gemini"].forEach((id) => { if (!targets.some((t) => t.id === id)) targets.push({ id: id, label: SPECIAL_AI[id] }); });
+  const tabsHtml = '<p class="subhead">연동할 AI 고르기</p><div class="chip-row int-tabs" role="group" aria-label="연동할 AI 고르기">' + targets.map((t) =>
+      '<button type="button" class="chip' + (state.intTarget === t.id ? " is-on" : "") + '" data-int-target="' + esc(t.id) + '">' + esc(t.label) + "</button>"
+    ).join("") + "</div>";
+  const selId = state.intTarget && state.intTarget !== "all" ? state.intTarget : "";
+  const selEntry = selId ? (teamEntries().find((m) => m.id === selId) || null) : null;
+  const selName = selEntry ? selEntry.displayName : (SPECIAL_AI[selId] || "");
+  const roomsTxt = effectiveRooms().filter((r) => !r.hidden).map((r) => r.id + "(" + r.tabLabel + ")").join(" / ");
+  const roomIds = effectiveRooms().filter((r) => !r.hidden).map((r) => r.id);
+  const wsKv = (id) =>
+    '<div class="kv"><span class="kv-k">웹 주소</span><span class="kv-v" id="ci-ai-web">' + esc(CONFIG.githubPages) + '</span><button type="button" class="copy-inline" data-copy-target="ci-ai-web">복사</button></div>' +
+    '<div class="kv"><span class="kv-k">워크스페이스 ID</span><span class="kv-v" id="' + id + '">' + esc(key || "—") + "</span>" + (key ? '<button type="button" class="copy-inline" data-copy-target="' + id + '">복사</button>' : "") + "</div>";
+  let aiSection = "";
+  if (selId === "dots") {
+    aiSection = '<p class="subhead">ChatGPT (Dots) 연동 안내</p>' +
+      '<p class="note">커스텀 GPT <b>Dots</b> 편집 화면 → <b>Actions</b>에서 아래 OpenAPI 3.1 스펙을 그대로 붙여넣고, 인증은 주소에 입장 열쇠가 들어 있어 <b>None</b>으로 두면 돼요. Instructions(지침)에는 아래 지침 프롬프트를 붙여넣어 주세요.</p>' +
+      wsKv("ci-ai-ws") +
+      '<div class="kv"><span class="kv-k">서버 주소</span><span class="kv-v" id="ci-ai-srv">' + esc(base) + '</span><button type="button" class="copy-inline" data-copy-target="ci-ai-srv">복사</button></div>' +
+      '<div class="kv"><span class="kv-k">AI id</span><span class="kv-v" id="ci-ai-id">dots</span><button type="button" class="copy-inline" data-copy-target="ci-ai-id">복사</button></div>' +
+      block("ci-dots-openapi", "Dots Actions에 붙여넣는 OpenAPI 3.1 JSON", makeDotsOpenApi(base, roomIds)) +
+      block("ci-dots-prompt", "Dots 지침 프롬프트", makeDotsPrompt(roomsTxt)) +
+      '<p class="note">팀원 근황에 Dots가 보이게 하려면 관리 → <b>AI 팀원 편집 → Dots 추가</b>를 눌러 주세요.</p>';
+  } else if (selId === "gemini") {
+    aiSection = '<p class="subhead">제미나이 (Gemini) 연동 안내</p>' +
+      '<p class="note">제미나이는 외부 API를 직접 부르기 어려워요. 제미나이 앱에서 스튜디오를 보거나, 스튜디오 대화를 복사해 붙여넣고 정리·제안을 받아 다시 스튜디오에 붙여넣는 방식으로 써요.</p>' +
+      wsKv("ci-ai-ws") +
+      block("ci-gemini-ws", "제미나이에게 건네는 워크스페이스 안내", makeWorkspaceGuide()) +
+      block("ci-gemini-prompt", "제미나이 대화 복사·요약 전달 프롬프트", makeGeminiPrompt(roomsTxt)) +
+      '<p class="note">팀원 근황에 제미나이가 보이게 하려면 관리 → <b>AI 팀원 편집 → 제미나이 추가</b>를 눌러 주세요.</p>';
+  } else if (selId) {
+    aiSection = '<p class="subhead">' + esc(selName) + " 연동 안내</p>" + wsKv("ci-ai-ws") +
+      '<div class="kv"><span class="kv-k">AI id</span><span class="kv-v" id="ci-ai-id">' + esc(selId) + '</span><button type="button" class="copy-inline" data-copy-target="ci-ai-id">복사</button></div>' +
+      block("ci-ai-prompt", selName + "에게 붙여넣는 연동 안내문", makeAiPrompt(selId, selName, base, roomsTxt));
+  }
 
   const snippetMessage =
     "# 협업 메모 보내기 — 방: general(사내 채팅방) | ceo(대표실) | content(콘텐츠팀) | housing(청약·생활) | finance(재무·구독)\n" +
@@ -2024,7 +2651,7 @@ function buildIntegrationBody() {
   const aiPrompt =
     "너는 '소피아 스튜디오'(1인 AI 오피스)의 AI 멤버다. 일을 시작하거나 마칠 때마다 아래 REST API로 보고해.\n" +
     "기본 주소: " + base + "\n" +
-    "방 id: general(사내 채팅방) / ceo(대표실) / content(콘텐츠팀) / housing(청약·생활) / finance(재무·구독)\n" +
+    "방 id: " + roomsTxt + "\n" +
     "내 id: claude  (지니=jini, 뮤즈=muse, 찐찐=jjinjjin)\n\n" +
     "1) 작업 시작:  PATCH " + base + '/status/claude.json\n' +
     '   {"state":"working","note":"하는 일 한 줄","updatedAt":' + msNow + "}\n" +
@@ -2038,6 +2665,8 @@ function buildIntegrationBody() {
     "민감한 개인정보(주소·전화번호·계좌 등)는 절대 올리지 마.";
 
   return (
+    tabsHtml + aiSection +
+    (selId ? "" : '<p class="note">위에서 <b>ChatGPT (Dots)</b>·<b>제미나이 (Gemini)</b>를 고르면 그 AI에 맞는 주소·입장 안내·복사용 문구가 보여요.</p>') +
     '<p class="note">외부 AI(지니·뮤즈·클로드·찐찐 등)나 다른 기기에서 이 스튜디오에 글을 올리려면 아래 <b>Database URL</b>과 예시만 있으면 돼요. 이 주소에는 입장 열쇠가 들어 있으니 소피아 님의 AI에게만 복사해서 붙여넣어 주세요.</p>' +
 
     '<p class="subhead">연동 키 · 주소 확인</p>' +
@@ -2099,6 +2728,8 @@ function attachWorkspace() {
   bindNode("members", "members");
   bindNode("tasks", "tasks");
   bindNode("rooms", "rooms");
+  bindNode("menuConfig", "menuConfig");
+  bindNode("teamConfig", "teamConfig");
   renderAll();
 }
 
@@ -2155,7 +2786,7 @@ function changeKey() {
 function validInitialTab() {
   let h = (location.hash || "").replace("#", "");
   if (h === "floor") h = "home";
-  return h === "home" || h === "rooms" || h === "tasks" || h === "manage" || CONFIG.rooms.some((r) => r.id === h) ? h : "home";
+  return h === "home" || h === "rooms" || h === "tasks" || h === "manage" || effectiveRooms().some((r) => r.id === h) ? h : "home";
 }
 
 /* ============================================================
@@ -2173,8 +2804,10 @@ function bind() {
 
     const modalBtn = e.target.closest("[data-open-modal]");
     if (modalBtn) {
-      if (modalBtn.dataset.openModal === "invite") { renderInviteList(); openModal($("modal-invite")); }
+      if (modalBtn.dataset.openModal === "invite") { renderInviteShare(); renderInviteList(); openModal($("modal-invite")); }
       else if (modalBtn.dataset.openModal === "integration") { refreshIntegration(); openModal($("modal-integration")); }
+      else if (modalBtn.dataset.openModal === "menu") { openMenuEditor(); }
+      else if (modalBtn.dataset.openModal === "team") { openTeamEditor(); }
       return;
     }
     const closer = e.target.closest("[data-close]");
@@ -2198,22 +2831,11 @@ function bind() {
     const ap = e.target.closest("[data-approve]");
     if (ap) { approveInboxItem(ap.dataset.approve); return; }
     const rp = e.target.closest("[data-reply]");
-    if (rp) {
-      const key = rp.dataset.reply;
-      state.replyOpen = state.replyOpen === key ? null : key;
-      state.focusReply = state.replyOpen;
-      renderCards();
-      return;
-    }
+    if (rp) { openInboxItem(rp.dataset.reply); return; }
+    const op = e.target.closest("[data-open-request]");
+    if (op) { openInboxItem(op.dataset.openRequest); return; }
     const hd = e.target.closest("[data-hold]");
     if (hd) { holdInboxItem(hd.dataset.hold); return; }
-    const rc = e.target.closest("[data-reply-cancel]");
-    if (rc) {
-      state.replyOpen = null;
-      delete state.replyDrafts[rc.dataset.replyCancel];
-      renderCards();
-      return;
-    }
     if (e.target.closest("[data-toggle-held]")) {
       state.showHeld = !state.showHeld;
       renderCards();
@@ -2244,6 +2866,26 @@ function bind() {
     if (mok) { removeMember(mok.dataset.memberDelOk); return; }
     if (e.target.closest("[data-member-del-cancel]")) { state.pendingMemberRemove = null; renderInviteList(); return; }
 
+    const itTab = e.target.closest("[data-int-target]");
+    if (itTab) { state.intTarget = itTab.dataset.intTarget; refreshIntegration(); return; }
+    const mu = e.target.closest("[data-menu-up]"); if (mu) { menuDraftMove(Number(mu.dataset.menuUp), -1); return; }
+    const md = e.target.closest("[data-menu-down]"); if (md) { menuDraftMove(Number(md.dataset.menuDown), 1); return; }
+    const mt = e.target.closest("[data-menu-toggle]"); if (mt) { menuDraftToggle(Number(mt.dataset.menuToggle)); return; }
+    const mdl = e.target.closest("[data-menu-del]"); if (mdl) { const item = state.menuDraft && state.menuDraft[Number(mdl.dataset.menuDel)]; if (item) { state.pendingMenuDelete = item.id; renderMenuEditor(); } return; }
+    const mdok = e.target.closest("[data-menu-del-ok]"); if (mdok) { menuDraftDelete(Number(mdok.dataset.menuDelOk)); return; }
+    if (e.target.closest("[data-menu-del-cancel]")) { state.pendingMenuDelete = null; renderMenuEditor(); return; }
+    if (e.target.closest("[data-menu-add]")) { menuDraftAdd(); return; }
+    if (e.target.closest("[data-menu-reset]")) { menuDraftReset(); return; }
+    if (e.target.closest("[data-menu-save]")) { saveMenuConfig(); return; }
+    const tt = e.target.closest("[data-team-toggle]"); if (tt) { teamDraftToggle(Number(tt.dataset.teamToggle)); return; }
+    const td = e.target.closest("[data-team-del]"); if (td) { const item = state.teamDraft && state.teamDraft[Number(td.dataset.teamDel)]; if (item) { state.pendingTeamDelete = item.id; renderTeamEditor(); } return; }
+    const tdok = e.target.closest("[data-team-del-ok]"); if (tdok) { teamDraftDelete(Number(tdok.dataset.teamDelOk)); return; }
+    if (e.target.closest("[data-team-del-cancel]")) { state.pendingTeamDelete = null; renderTeamEditor(); return; }
+    if (e.target.closest("[data-team-add]")) { teamDraftAdd(); return; }
+    const tq = e.target.closest("[data-team-quick]"); if (tq) { teamDraftQuick(tq.dataset.teamQuick); return; }
+    if (e.target.closest("[data-team-reset]")) { teamDraftReset(); return; }
+    if (e.target.closest("[data-team-save]")) { saveTeamConfig(); return; }
+
     const cp = e.target.closest("[data-copy-target]");
     if (cp) {
       const el = $(cp.dataset.copyTarget);
@@ -2254,16 +2896,23 @@ function bind() {
     }
   });
 
-  $("inbox-grid").addEventListener("input", (e) => {
-    const inp = e.target.closest("[data-reply-input]");
-    if (inp) state.replyDrafts[inp.dataset.replyInput] = inp.value;
+  $("menu-list").addEventListener("input", (e) => {
+    const inp = e.target.closest("[data-menu-field]");
+    if (!inp || !state.menuDraft) return;
+    const item = inp.closest("[data-menu-idx]"); if (!item) return;
+    const d = state.menuDraft[Number(item.dataset.menuIdx)]; if (!d) return;
+    d[inp.dataset.menuField] = inp.value;
+    if (inp.dataset.menuField === "label") { const b = item.querySelector(".menu-item-id b"); if (b) b.textContent = inp.value.trim() || "이름 없음"; }
+    if (inp.dataset.menuField === "group" && $("menu-group-options")) $("menu-group-options").innerHTML = menuDatalistHtml(state.menuDraft);
   });
 
-  $("inbox-grid").addEventListener("submit", (e) => {
-    const f = e.target.closest("[data-reply-form]");
-    if (!f) return;
-    e.preventDefault();
-    submitReply(f.dataset.replyForm);
+  $("team-edit-list").addEventListener("input", (e) => {
+    const inp = e.target.closest("[data-team-field]");
+    if (!inp || !state.teamDraft) return;
+    const item = inp.closest("[data-team-idx]"); if (!item) return;
+    const d = state.teamDraft[Number(item.dataset.teamIdx)]; if (!d) return;
+    d[inp.dataset.teamField] = inp.value;
+    if (inp.dataset.teamField === "displayName") { const b = item.querySelector(".menu-item-id b"); if (b) b.textContent = inp.value.trim() || "이름 없음"; }
   });
 
   $("search-input").addEventListener("input", (e) => {
@@ -2310,7 +2959,7 @@ function bind() {
   setInterval(() => {
     if (!state.wsKey) return;
     if (state.tab === "home") {
-      if (!state.replyOpen) renderCards();
+      renderCards();
       renderNews();
     }
     renderSideNav();
@@ -2319,6 +2968,8 @@ function bind() {
 
 function init() {
   document.title = CONFIG.studioName + " · SOPIA STUDIO";
+  state.menuConfig = loadLocalJson(MENU_STORAGE);
+  state.teamConfig = loadLocalJson(TEAM_STORAGE);
 
   renderHello();
   renderQuickRow();
