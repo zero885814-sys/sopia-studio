@@ -1971,7 +1971,7 @@ function renderFeed() {
         ? '<span class="avatar has-img ' + avatarClass(tone) + '" aria-hidden="true">' + avatarImg(mem.avatar) + "</span>"
         : '<span class="avatar ' + avatarClass(tone) + '" aria-hidden="true">' + esc(initial) + "</span>";
     }
-    const role = m.role ? '<span class="role">' + esc(m.role) + "</span>" : "";
+    const role = ""; // 이름 옆 역할 꼬리표(AI 등)는 표시하지 않음(2026-12-19 대표님 요청)
     html += '<div class="msg' + (isMe ? " is-me" : "") + (isTarget ? " is-target" : "") + '" data-msg-key="' + esc(m.key || "") + '">' +
         avatar +
         '<div class="msg-body">' +
