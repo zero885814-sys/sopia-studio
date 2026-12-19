@@ -328,6 +328,15 @@
   .team-info b{font-size:16px;font-weight:800;color:var(--ink);line-height:1.3;white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
   .team-info .duty{font-size:13.5px;color:var(--ink-3);font-weight:600}
   .team-info .note{font-size:14px;color:var(--ink-2);white-space:normal;line-height:1.45;word-break:keep-all}
+  .usage{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .usage-bar{flex:0 1 120px;height:8px;border-radius:999px;background:rgba(180,150,130,.20);overflow:hidden}
+  .usage-bar i{display:block;height:100%;border-radius:999px}
+  .usage-bar i.u-ok{background:#7FB59A}
+  .usage-bar i.u-warn{background:#E0A84F}
+  .usage-bar i.u-full{background:#C9605A}
+  .usage-text{font-size:13px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+  .usage-text.u-full{color:#B04A44}
+  .usage-line{font-size:13px;font-weight:600;color:var(--ink-3);margin-top:2px}
   .state-pill{
     flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 10px;border-radius:999px;font-size:14px;font-weight:800;white-space:nowrap;
     box-shadow:inset 0 1px 2px rgba(249,247,242,.90), 0 3px 7px rgba(140,110,90,.12), inset 0 -2px 3px rgba(120,80,60,.06);
@@ -1480,6 +1489,7 @@ async function copyText(text) {
    ④ 도메인 헬퍼
    ============================================================ */
 function cleanStr(v, n) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n); }
+function cleanLimit(v) { const n = Math.floor(Number(v)); return n > 0 ? Math.min(n, 99) : 0; }   // 하루 한도(맡길 일 개수), 0 = 제한 없음
 // 프로필 그림: 저장소 안 avatars/ 파일이나 https 주소만 허용
 function cleanAvatar(v) {
   const raw = String(v == null ? "" : v).trim();
@@ -1591,7 +1601,7 @@ function normalizeTeamConfig(raw) {
       role: cleanStr(it.role, 20) || (b ? (b.role || "AI") : "AI"),
       initial: cleanStr(it.initial, 2) || (b ? b.initial : (display.slice(0, 1) || "?")),
       tone: CONFIG.tones[it.tone] ? it.tone : (it.tone === "extra" ? "extra" : (b ? (b.tone || "lav") : TONE_KEYS[out.length % 6])),
-      memo: cleanStr(it.memo, 60), hidden: !!it.hidden, custom: !b, avatar: cleanAvatar(it.avatar)
+      memo: cleanStr(it.memo, 60), hidden: !!it.hidden, custom: !b, avatar: cleanAvatar(it.avatar), limit: cleanLimit(it.limit)
     });
   });
   const legacy = state.members || {};
@@ -1619,7 +1629,7 @@ function normalizeTeamConfig(raw) {
 }
 function teamEntries() { return normalizeTeamConfig(state.teamConfig).members; }
 function entryToMember(e) {
-  return { id: e.id, name: e.name, chipLabel: e.name, displayName: e.displayName, initial: e.initial, tone: e.tone, role: e.role, duty: e.duty, memo: e.memo, hidden: e.hidden, custom: e.custom, avatar: e.avatar || "" };
+  return { id: e.id, name: e.name, chipLabel: e.name, displayName: e.displayName, initial: e.initial, tone: e.tone, role: e.role, duty: e.duty, memo: e.memo, hidden: e.hidden, custom: e.custom, avatar: e.avatar || "", limit: e.limit || 0 };
 }
 function toneOf(t) { return CONFIG.tones[t] || CONFIG.tones.peach; }
 function roomTone(room) { return toneOf(room.tone); }
@@ -1965,6 +1975,21 @@ function renderCards() {
   }
 }
 
+function todayTaskCount(id) {   // 오늘(한국 시간) 이 AI에게 만든 할 일 수
+  const tKey = todayKey();
+  return Object.values(state.tasks || {}).filter((t) => t && t.owner === id && t.createdAt && dayKey(t.createdAt) === tKey).length;
+}
+function usageGaugeHtml(m) {
+  const used = todayTaskCount(m.id), lim = cleanLimit(m.limit);
+  if (!lim) return used ? '<span class="usage-line">오늘 맡긴 일 ' + used + "개</span>" : "";
+  const pct = Math.min(100, Math.round(used / lim * 100));
+  const lvl = used >= lim ? "full" : (pct >= 70 ? "warn" : "ok");
+  const left = used >= lim ? "한도 다 씀" : ("남은 " + (lim - used) + "개");
+  return '<span class="usage" title="오늘 맡긴 일 ' + used + " / 하루 한도 " + lim + '">' +
+      '<span class="usage-bar"><i class="u-' + lvl + '" style="width:' + pct + '%"></i></span>' +
+      '<span class="usage-text u-' + lvl + '">오늘 ' + used + "/" + lim + " · " + left + "</span>" +
+    "</span>";
+}
 function teamRowHtml(m) {
   const st = memberStateOf(m.id);
   const meta = CONFIG.states[st.state];
@@ -1977,6 +2002,7 @@ function teamRowHtml(m) {
         "<b>" + esc(memberLabel(m)) + "</b>" +
         '<span class="duty">' + esc(m.duty || m.role || "AI") + "</span>" +
         '<span class="note">' + esc((st.note || m.memo || "아직 올린 소식이 없어요") + when) + "</span>" +
+        usageGaugeHtml(m) +
       "</span>" +
       '<span class="state-pill s-' + esc(stale ? "idle" : st.state) + '"><i></i>' + esc(stale ? "오래됨" : meta.label) + "</span>" +
     "</button>";
@@ -2604,6 +2630,7 @@ function renderTeamEditor() {
         (m.custom ? '<div class="menu-field"><label>AI ID (영문, 메시지 senderId)</label><input type="text" data-team-field="id" maxlength="24" value="' + esc(m.id || "") + '" placeholder="예: gemini" aria-label="AI ID" autocapitalize="off" spellcheck="false"></div>' : "") +
         '<div class="menu-field"><label>표시 이름</label><input type="text" data-team-field="displayName" maxlength="30" value="' + esc(m.displayName || "") + '" placeholder="예: 지니 (피클)" aria-label="표시 이름"></div>' +
         '<div class="menu-field"><label>역할 (담당)</label><input type="text" data-team-field="duty" maxlength="40" value="' + esc(m.duty || "") + '" placeholder="예: 외부 · 일정" aria-label="역할"></div>' +
+        '<div class="menu-field"><label>하루 한도 (하루에 맡길 일 개수 · 0이면 제한 없음)</label><input type="number" inputmode="numeric" min="0" max="99" data-team-field="limit" value="' + esc(String(cleanLimit(m.limit))) + '" aria-label="하루 한도"></div>' +
         '<div class="menu-field"><label>담당 메모</label><input type="text" data-team-field="memo" maxlength="60" value="' + esc(m.memo || "") + '" placeholder="비우면 AI가 올린 최신 소식을 보여줘요" aria-label="담당 메모"></div>' +
         '<div class="menu-field-row">' +
           '<div class="menu-field"><label>이니셜</label><input type="text" data-team-field="initial" maxlength="2" value="' + esc(m.initial || "") + '" placeholder="예: 지 · 🤖" aria-label="이니셜" maxlength="2"></div>' +
@@ -2713,7 +2740,7 @@ function collectTeamDraft() {
       duty: cleanStr(m.duty, 40), role: cleanStr(m.role, 20) || "AI",
       initial: cleanStr(m.initial, 2) || display.slice(0, 1),
       tone: CONFIG.tones[m.tone] ? m.tone : (m.tone === "extra" ? "extra" : "lav"),
-      memo: cleanStr(m.memo, 60), hidden: !!m.hidden, avatar: cleanAvatar(m.avatar)
+      memo: cleanStr(m.memo, 60), hidden: !!m.hidden, avatar: cleanAvatar(m.avatar), limit: cleanLimit(m.limit)
     });
   }
   return { members: out };
