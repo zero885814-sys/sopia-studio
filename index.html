@@ -3153,9 +3153,22 @@ function init() {
   }
 
   // 이 기기에 저장된 열쇠가 있으면 바로 검증해서 입장, 없으면 잠금 화면
+  // 주소에 ?ws=<열쇠> 가 붙어 있으면 그 열쇠로 바로 입장한다(공유 링크용). 입장 뒤 주소에서 지운다.
   const k = savedKey();
   if (k) unlock(k, true);
-  else showLock("");
+  else {
+    let wsParam = "";
+    try { wsParam = String(new URLSearchParams(location.search).get("ws") || "").trim(); } catch (e) { wsParam = ""; }
+    if (KEY_RE.test(wsParam)) {
+      try {
+        const u = new URL(location.href); u.searchParams.delete("ws");
+        history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) { /* 주소 정리는 못 해도 입장은 한다 */ }
+      unlock(wsParam, false);
+    } else {
+      showLock("");
+    }
+  }
 }
 
 if (document.readyState === "loading") {
