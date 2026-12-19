@@ -787,6 +787,12 @@
     body.in-chat .chat-panel{height:calc(100dvh - 32px);min-height:0}
   }
 .team-row.is-stale { opacity: .62; }
+.team-edit-btn { margin-left: auto; font-size: 14px; font-weight: 800; }
+.team-edit-av { flex: none; display: inline-grid; place-items: center; }
+.team-edit-av .avatar { width: 40px; height: 40px; }
+.team-item-btns { flex-wrap: wrap; gap: 6px; justify-content: flex-start; margin-top: 6px; }
+.team-item > .menu-item-top:first-child { flex-wrap: nowrap; }
+.team-item > .menu-item-top:first-child .menu-item-id { flex: 1 1 auto; }
 </style>
 </head>
 <body>
@@ -889,7 +895,7 @@
 
       <div class="bottom-grid">
         <section class="panel" aria-labelledby="team-title">
-          <div class="panel-head"><h3 id="team-title">팀원 근황</h3><span class="sub" id="team-summary"></span></div>
+          <div class="panel-head"><h3 id="team-title">팀원 근황</h3><span class="sub" id="team-summary"></span><button type="button" class="link-btn team-edit-btn" data-open-modal="team">✏️ 편집</button></div>
           <div class="team-list" id="team-list"></div>
         </section>
         <section class="panel" aria-labelledby="news-title">
@@ -1070,7 +1076,8 @@
       <h2 id="team-edit-title">👥 AI 팀원 편집</h2>
       <button type="button" class="sheet-close" data-close aria-label="닫기">✕</button>
     </div>
-    <p class="note">AI 팀원의 표시 이름·역할·담당 메모·이니셜·색상을 바꾸고 새 AI를 더해요. 바꾼 내용은 미니앱과 GitHub Pages 판에 함께 저장돼요.</p>
+    <p class="note">↑↓로 순서를 바꾸고, '그림 바꾸기'로 폰·PC의 사진을 아이콘으로 올려요. 이름·역할·메모도 여기서 한 번에 고치고 맨 아래 저장하기를 누르면 적용돼요.</p>
+    <input type="file" id="team-avatar-file" accept="image/*" hidden>
     <div class="menu-list" id="team-edit-list"></div>
     <div class="menu-add">
       <button type="button" class="clay-btn btn-mint btn-sm" data-team-add="1">＋ 새 AI 추가</button>
@@ -1311,7 +1318,12 @@ async function copyText(text) {
    ============================================================ */
 function cleanStr(v, n) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n); }
 // 프로필 그림: 저장소 안 avatars/ 파일이나 https 주소만 허용
-function cleanAvatar(v) { const t = String(v == null ? "" : v).trim().slice(0, 300); return /^(https:\/\/|avatars\/)[^\s"'<>]+$/.test(t) ? t : ""; }
+function cleanAvatar(v) {
+  const raw = String(v == null ? "" : v).trim();
+  if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(raw) && raw.length <= 120000) return raw; // 편집 창에서 올린 그림
+  const t = raw.slice(0, 300);
+  return /^(https:\/\/|avatars\/)[^\s"'<>]+$/.test(t) ? t : "";
+}
 function avatarImg(src) { return '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">'; }
 function deriveShort(label) { const t = cleanStr(label, 30); if (!t) return ""; return (t.split(/[·|/•]/)[0] || t).trim().slice(0, 6) || t.slice(0, 6); }
 function loadLocalJson(key) {
@@ -2401,7 +2413,14 @@ function renderTeamEditor() {
     const hidden = !!m.hidden;
     return '<div class="menu-item team-item' + (hidden ? " is-hidden" : "") + '" data-team-idx="' + i + '">' +
       '<div class="menu-item-top">' +
+        '<span class="team-edit-av">' + teamDraftAvatarHtml(m) + "</span>" +
         '<span class="menu-item-id"><b>' + esc(m.displayName || "이름 없음") + "</b> · " + esc(m.id || "ID 없음") + (m.custom ? " · 새 AI" : "") + "</span>" +
+        '<button type="button" class="menu-icobtn" data-team-up="' + i + '" aria-label="위로 옮기기"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+        '<button type="button" class="menu-icobtn" data-team-down="' + i + '" aria-label="아래로 옮기기"' + (i === draft.length - 1 ? " disabled" : "") + ">↓</button>" +
+      "</div>" +
+      '<div class="menu-item-top team-item-btns">' +
+        '<button type="button" class="menu-icobtn" data-team-pic="' + i + '">🖼 그림 바꾸기</button>' +
+        (m.avatar ? '<button type="button" class="menu-icobtn" data-team-pic-clear="' + i + '">그림 빼기</button>' : "") +
         '<button type="button" class="menu-icobtn' + (hidden ? " is-on" : "") + '" data-team-toggle="' + i + '">' + (hidden ? "다시 보이기" : "숨기기") + "</button>" +
         (m.custom ? '<button type="button" class="menu-icobtn btn-del" data-team-del="' + i + '">지우기</button>' : "") +
       "</div>" +
@@ -2417,12 +2436,47 @@ function renderTeamEditor() {
         '<div class="menu-field"><label>담당 메모</label><input type="text" data-team-field="memo" maxlength="60" value="' + esc(m.memo || "") + '" placeholder="비우면 AI가 올린 최신 소식을 보여줘요" aria-label="담당 메모"></div>' +
         '<div class="menu-field-row">' +
           '<div class="menu-field"><label>이니셜</label><input type="text" data-team-field="initial" maxlength="2" value="' + esc(m.initial || "") + '" placeholder="예: 지 · 🤖" aria-label="이니셜" maxlength="2"></div>' +
-          '<div class="menu-field"><label>프로필 그림 주소 (비우면 이니셜)</label><input type="text" data-team-field="avatar" maxlength="300" value="' + esc(m.avatar || "") + '" placeholder="예: avatars/claude.png 또는 https://…" aria-label="프로필 그림 주소" autocapitalize="off" spellcheck="false"></div>' +
+          '<div class="menu-field"><label>프로필 그림 주소 (비우면 이니셜)</label><input type="text" data-team-field="avatar" maxlength="300" value="' + esc(/^data:/.test(m.avatar || "") ? "" : (m.avatar || "")) + '" placeholder="' + (/^data:/.test(m.avatar || "") ? "올린 그림 사용 중 (주소를 적으면 바뀌어요)" : "예: avatars/claude.png 또는 https://…") + '" aria-label="프로필 그림 주소" autocapitalize="off" spellcheck="false"></div>' +
           '<div class="menu-field"><label>색상</label><select data-team-field="tone" aria-label="색상">' + toneOptionsHtml(m.tone) + "</select></div>" +
         "</div>" +
       "</div>" +
     "</div>";
   }).join("");
+}
+function teamDraftAvatarHtml(m) {
+  const tone = m.tone && CONFIG.tones[m.tone] ? m.tone : "extra";
+  const av = cleanAvatar(m.avatar);
+  if (av) return '<span class="avatar has-img ' + avatarClass(tone) + '" aria-hidden="true">' + avatarImg(av) + "</span>";
+  return '<span class="avatar ' + avatarClass(tone) + '" aria-hidden="true">' + esc(m.initial || String(m.displayName || "?").slice(0, 1)) + "</span>";
+}
+function teamDraftMove(i, dir) {
+  const arr = state.teamDraft; if (!arr) return;
+  const j = i + dir; if (j < 0 || j >= arr.length) return;
+  const moved = arr.splice(i, 1)[0]; arr.splice(j, 0, moved);
+  renderTeamEditor();
+}
+/* 고른 사진을 가운데 정사각형으로 잘라 작게 줄여 저장(DB에 그대로 넣어도 가볍게) */
+function resizeAvatarFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !/^image\//.test(file.type)) { reject(new Error("그림 파일이 아니에요")); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const S = 160;
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+      const c = document.createElement("canvas"); c.width = S; c.height = S;
+      const g = c.getContext("2d");
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      URL.revokeObjectURL(url);
+      let out = c.toDataURL("image/png");
+      if (out.length > 110000) out = c.toDataURL("image/jpeg", 0.85); // 사진처럼 큰 그림은 jpeg로
+      resolve(out);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("그림을 열지 못했어요")); };
+    img.src = url;
+  });
 }
 function teamDraftToggle(i) {
   const m = state.teamDraft && state.teamDraft[i]; if (!m) return;
@@ -2746,7 +2800,7 @@ function buildIntegrationBody() {
     '<p class="subhead">화면에 보이는 숫자</p>' +
     '<p class="note">· <b>확인할 일</b> = 최근 24시간 안에 올라온 확인·승인·답변 요청 중 대표의 후속 답글이 없는 메시지 + 담당이 대표(나)인 미완료 할 일<br>' +
     "· <b>진행 중</b> = 담당이 AI 팀원인 미완료 할 일(할 일·진행 중)<br>" +
-    "· <b>팀원 근황</b> = 팀원마다 최근 상태와 한 줄 메모 (누르면 상태가 바뀌어요)<br>" +
+    "· <b>팀원 근황</b> = 팀원마다 최근 상태와 한 줄 메모 (누르면 상태를 바꿀지 물어봐요)<br>" +
     "· <b>카드</b> = 확인할 일과 진행 중인 일을 최신순으로 최대 9건, 보류한 안건은 24시간 동안 숨겨요</p>"
   );
 }
@@ -2948,6 +3002,10 @@ function bind() {
     if (e.target.closest("[data-menu-add]")) { menuDraftAdd(); return; }
     if (e.target.closest("[data-menu-reset]")) { menuDraftReset(); return; }
     if (e.target.closest("[data-menu-save]")) { saveMenuConfig(); return; }
+    const tu = e.target.closest("[data-team-up]"); if (tu) { teamDraftMove(Number(tu.dataset.teamUp), -1); return; }
+    const tdn = e.target.closest("[data-team-down]"); if (tdn) { teamDraftMove(Number(tdn.dataset.teamDown), 1); return; }
+    const tp = e.target.closest("[data-team-pic]"); if (tp) { state.avatarTarget = Number(tp.dataset.teamPic); const f = $("team-avatar-file"); f.value = ""; f.click(); return; }
+    const tpc = e.target.closest("[data-team-pic-clear]"); if (tpc) { const d = state.teamDraft && state.teamDraft[Number(tpc.dataset.teamPicClear)]; if (d) { d.avatar = ""; renderTeamEditor(); } return; }
     const tt = e.target.closest("[data-team-toggle]"); if (tt) { teamDraftToggle(Number(tt.dataset.teamToggle)); return; }
     const td = e.target.closest("[data-team-del]"); if (td) { const item = state.teamDraft && state.teamDraft[Number(td.dataset.teamDel)]; if (item) { state.pendingTeamDelete = item.id; renderTeamEditor(); } return; }
     const tdok = e.target.closest("[data-team-del-ok]"); if (tdok) { teamDraftDelete(Number(tdok.dataset.teamDelOk)); return; }
@@ -2975,6 +3033,17 @@ function bind() {
     d[inp.dataset.menuField] = inp.value;
     if (inp.dataset.menuField === "label") { const b = item.querySelector(".menu-item-id b"); if (b) b.textContent = inp.value.trim() || "이름 없음"; }
     if (inp.dataset.menuField === "group" && $("menu-group-options")) $("menu-group-options").innerHTML = menuDatalistHtml(state.menuDraft);
+  });
+
+  $("team-avatar-file").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    const i = state.avatarTarget;
+    if (!file || !state.teamDraft || !state.teamDraft[i]) return;
+    resizeAvatarFile(file).then((dataUrl) => {
+      state.teamDraft[i].avatar = dataUrl;
+      renderTeamEditor();
+      toast("그림을 넣었어요 · 저장하기를 누르면 적용돼요");
+    }).catch((err) => toast(err.message));
   });
 
   $("team-edit-list").addEventListener("input", (e) => {
