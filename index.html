@@ -1157,7 +1157,14 @@ const DEFAULT_GROUPS_HINT = ["업무", "개인·생활", "콘텐츠", "청약·�
 const TONE_KEYS = ["peach", "lav", "mint", "amber", "sky", "pink", "extra"];
 const TONE_LABELS = { peach: "복숭아", lav: "라벤더", mint: "민트", amber: "앰버", sky: "하늘", pink: "로즈", extra: "베이지" };
 const ASK_WINDOW_MS = 24 * 60 * 60 * 1000; // 확인 요청으로 볼 최근 메시지 창
-const NEED_RE = /(여쭐것|여쭐|승인|확인|선택|결정|\?|？|질문|요청|판단|검토|답해|답변|어떻게|할까요|알려\s*줘|주세요|필요|골라|정해)/;
+/* 확인할 일 기준(2026-12-19 좁힘): 완료 보고·공지·AI끼리 답글은 빼고, 대표 답이 필요한 글만 카드로 */
+const ASK_SKIP_RE = /^\s*(\S{0,3}\s*\[[^\]]*(완료|반영|정정|보고|공지|점검|안내|기록|알림|결과|감지|설치|변경)[^\]]*\]|✅|☑|📢|(네[,!.\s]*)?확인했어요)|\(자동 답글\)/;
+const ASK_RE = /(택\s*1|(확인|판단|결정|승인|검토)\s*대기|할까요|될까요|좋을까요|괜찮을까요|어떨까요|드릴까요|볼까요|여쭐|여쭤|승인\s*(요청|부탁|해\s*주|이\s*필요|필요)|결정\s*(해\s*주|부탁|이\s*필요|필요)|골라\s*주|선택\s*(해\s*주|부탁)|정해\s*주|확인\s*(해\s*주|부탁)|답\s*(해\s*주|변\s*부탁)|알려\s*주세요|말씀해\s*주)/;
+function isAskText(text) {
+  const t = String(text || "").replace(/https?:\/\/\S+/g, "");
+  if (ASK_SKIP_RE.test(t)) return false;
+  return ASK_RE.test(t) || /[?？]/.test(t.trim().slice(-40)); // 물음표는 글 맨 끝(마지막 문장)에 있을 때만
+}
 
 const state = {
   tab: "home",
@@ -1165,6 +1172,7 @@ const state = {
   status: {},
   members: {},
   tasks: {},
+  inboxMarks: {}, // 확인했어요·보류 표시(Firebase inboxMarks, 폰·PC 공유)
   rooms: {},
   connected: false,
   wsKey: "",
@@ -1502,7 +1510,15 @@ function avatarHtml(mOrId, size) {
   return '<span class="avatar ' + cls + '"' + style + ' aria-hidden="true">' + esc(initial) + "</span>";
 }
 
+function markKey(key) { return String(key).replace(/[.#$\/\[\]]/g, "_"); }
+function markOf(key) {
+  const m = (state.inboxMarks || {})[markKey(key)];
+  return m && typeof m === "object" ? m : null;
+}
+function isSeen(key) { const m = markOf(key); return !!m && m.state === "seen"; }
 function isHeld(key) {
+  const m = markOf(key);
+  if (m && m.state === "hold" && (Date.now() - Number(m.at || 0)) < HOLD_MS) return true;
   try {
     const v = Number(localStorage.getItem(HOLD_PREFIX + key) || 0);
     return v > 0 && (Date.now() - v) < HOLD_MS;
@@ -1527,8 +1543,10 @@ function buildInboxItems() {
       if (ts <= lastCeoTs) break;
       if (isCeoMsg(m)) break;
       if (now - ts > ASK_WINDOW_MS) break;
-      if (NEED_RE.test(String(m.text || ""))) {
-        items.push({ key: "msg:" + room.id + ":" + (m.key || ts), kind: "msg", ts: ts, room: room.id, msg: m });
+      if (isAskText(m.text)) {
+        const key = "msg:" + room.id + ":" + (m.key || ts);
+        if (isSeen(key)) continue; // 확인했어요로 정리한 글은 건너뛰고 그 앞 글을 본다
+        items.push({ key: key, kind: "msg", ts: ts, room: room.id, msg: m });
         break;
       }
     }
@@ -2147,7 +2165,9 @@ function approveInboxItem(key) {
   state.busyActions[key] = true;
   let p;
   if (it.kind === "msg") {
-    p = sendCeoMessage(it.room, "✅ 승인 — 확인했어요. 그대로 진행해 주세요.").then(() => toast("확인했어요 ✓"));
+    // 방에 글을 보내지 않고 카드만 정리한다(승인·진행 지시는 답변하기로 직접)
+    p = db.ref(wsPath("inboxMarks/" + markKey(key))).set({ state: "seen", at: Date.now() })
+      .then(() => toast("확인 표시했어요 · 방에는 글을 보내지 않았어요"));
   } else {
     p = db.ref(wsPath("tasks/" + it.taskId)).update({ status: "done", updatedAt: Date.now() })
       .then(() => toast("완료로 정리했어요 ✓"));
@@ -2161,12 +2181,13 @@ function holdInboxItem(key) {
   if (!it) { toast("이미 처리된 안건이에요"); return; }
   if (state.busyActions[key]) return;
   if (it.kind === "msg") {
-    if (!requireDb()) return;
-    state.busyActions[key] = true;
-    sendCeoMessage(it.room, "⏸ 보류 — 지금은 보류할게요. 나중에 다시 확인해요.")
-      .then(() => toast("보류로 알렸어요"))
-      .catch((err) => toast("처리하지 못했어요: " + err.message))
-      .finally(() => { delete state.busyActions[key]; });
+    // 방에 글을 보내지 않고 24시간 숨긴다(폰·PC 공유)
+    holdItem(key);
+    renderCards();
+    renderSideNav();
+    renderNews();
+    if (window.db) window.db.ref(wsPath("inboxMarks/" + markKey(key))).set({ state: "hold", at: Date.now() }).catch(() => { /* 이 기기에는 숨김 유지 */ });
+    toast("보류 — 24시간 숨겼어요 · 방에는 글을 보내지 않았어요");
   } else {
     holdItem(key);
     renderCards();
@@ -2736,6 +2757,7 @@ function attachWorkspace() {
   bindNode("status", "status");
   bindNode("members", "members");
   bindNode("tasks", "tasks");
+  bindNode("inboxMarks", "inboxMarks");
   bindNode("rooms", "rooms");
   bindNode("menuConfig", "menuConfig");
   bindNode("teamConfig", "teamConfig");
