@@ -168,6 +168,8 @@
     color:#33302B;font-weight:800;font-size:14px;letter-spacing:-.02em;
     box-shadow:inset 0 2px 3px rgba(248,246,241,.88), inset 0 -3px 5px rgba(120,80,60,.14), 0 4px 9px rgba(140,100,80,.18);
   }
+  .avatar.has-img{background:#fff;overflow:hidden;padding:0}
+  .avatar.has-img img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
   .avatar.av-ceo{background:linear-gradient(145deg,#E3C4B0,#C5967C);color:#45301F}
   .avatar.av-claude{background:linear-gradient(145deg,#D6D0E2,#AFA4C8);color:#33305A}
   .avatar.av-jini{background:linear-gradient(145deg,#CBDCCE,#93B8A1);color:#24443A}
@@ -1299,6 +1301,9 @@ async function copyText(text) {
    ④ 도메인 헬퍼
    ============================================================ */
 function cleanStr(v, n) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n); }
+// 프로필 그림: 저장소 안 avatars/ 파일이나 https 주소만 허용
+function cleanAvatar(v) { const t = String(v == null ? "" : v).trim().slice(0, 300); return /^(https:\/\/|avatars\/)[^\s"'<>]+$/.test(t) ? t : ""; }
+function avatarImg(src) { return '<img src="' + esc(src) + '" alt="" loading="lazy" decoding="async">'; }
 function deriveShort(label) { const t = cleanStr(label, 30); if (!t) return ""; return (t.split(/[·|/•]/)[0] || t).trim().slice(0, 6) || t.slice(0, 6); }
 function loadLocalJson(key) {
   try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
@@ -1402,7 +1407,7 @@ function normalizeTeamConfig(raw) {
       role: cleanStr(it.role, 20) || (b ? (b.role || "AI") : "AI"),
       initial: cleanStr(it.initial, 2) || (b ? b.initial : (display.slice(0, 1) || "?")),
       tone: CONFIG.tones[it.tone] ? it.tone : (it.tone === "extra" ? "extra" : (b ? (b.tone || "lav") : TONE_KEYS[out.length % 6])),
-      memo: cleanStr(it.memo, 60), hidden: !!it.hidden, custom: !b
+      memo: cleanStr(it.memo, 60), hidden: !!it.hidden, custom: !b, avatar: cleanAvatar(it.avatar)
     });
   });
   const legacy = state.members || {};
@@ -1430,7 +1435,7 @@ function normalizeTeamConfig(raw) {
 }
 function teamEntries() { return normalizeTeamConfig(state.teamConfig).members; }
 function entryToMember(e) {
-  return { id: e.id, name: e.name, chipLabel: e.name, displayName: e.displayName, initial: e.initial, tone: e.tone, role: e.role, duty: e.duty, memo: e.memo, hidden: e.hidden, custom: e.custom };
+  return { id: e.id, name: e.name, chipLabel: e.name, displayName: e.displayName, initial: e.initial, tone: e.tone, role: e.role, duty: e.duty, memo: e.memo, hidden: e.hidden, custom: e.custom, avatar: e.avatar || "" };
 }
 function toneOf(t) { return CONFIG.tones[t] || CONFIG.tones.peach; }
 function roomTone(room) { return toneOf(room.tone); }
@@ -1493,6 +1498,7 @@ function avatarHtml(mOrId, size) {
   const tone = id === "ceo" ? "peach" : memberTone(m);
   const cls = avatarClass(tone);
   const style = size ? ' style="width:' + size + 'px;height:' + size + 'px;font-size:' + Math.round(size * 0.38) + 'px"' : "";
+  if (m && m.avatar) return '<span class="avatar has-img ' + cls + '"' + style + ' aria-hidden="true">' + avatarImg(m.avatar) + "</span>";
   return '<span class="avatar ' + cls + '"' + style + ' aria-hidden="true">' + esc(initial) + "</span>";
 }
 
@@ -1929,7 +1935,9 @@ function renderFeed() {
       const mem = m.senderId ? memberById(m.senderId) : null;
       const initial = m.initial || String(m.sender || "?").trim().slice(0, 1) || "?";
       const tone = mem ? memberTone(mem) : "extra";
-      avatar = '<span class="avatar ' + avatarClass(tone) + '" aria-hidden="true">' + esc(initial) + "</span>";
+      avatar = (mem && mem.avatar)
+        ? '<span class="avatar has-img ' + avatarClass(tone) + '" aria-hidden="true">' + avatarImg(mem.avatar) + "</span>"
+        : '<span class="avatar ' + avatarClass(tone) + '" aria-hidden="true">' + esc(initial) + "</span>";
     }
     const role = m.role ? '<span class="role">' + esc(m.role) + "</span>" : "";
     html += '<div class="msg' + (isMe ? " is-me" : "") + (isTarget ? " is-target" : "") + '" data-msg-key="' + esc(m.key || "") + '">' +
@@ -2360,6 +2368,7 @@ function renderTeamEditor() {
         '<div class="menu-field"><label>담당 메모</label><input type="text" data-team-field="memo" maxlength="60" value="' + esc(m.memo || "") + '" placeholder="비우면 AI가 올린 최신 소식을 보여줘요" aria-label="담당 메모"></div>' +
         '<div class="menu-field-row">' +
           '<div class="menu-field"><label>이니셜</label><input type="text" data-team-field="initial" maxlength="2" value="' + esc(m.initial || "") + '" placeholder="예: 지 · 🤖" aria-label="이니셜" maxlength="2"></div>' +
+          '<div class="menu-field"><label>프로필 그림 주소 (비우면 이니셜)</label><input type="text" data-team-field="avatar" maxlength="300" value="' + esc(m.avatar || "") + '" placeholder="예: avatars/claude.png 또는 https://…" aria-label="프로필 그림 주소" autocapitalize="off" spellcheck="false"></div>' +
           '<div class="menu-field"><label>색상</label><select data-team-field="tone" aria-label="색상">' + toneOptionsHtml(m.tone) + "</select></div>" +
         "</div>" +
       "</div>" +
@@ -2430,7 +2439,7 @@ function collectTeamDraft() {
       duty: cleanStr(m.duty, 40), role: cleanStr(m.role, 20) || "AI",
       initial: cleanStr(m.initial, 2) || display.slice(0, 1),
       tone: CONFIG.tones[m.tone] ? m.tone : (m.tone === "extra" ? "extra" : "lav"),
-      memo: cleanStr(m.memo, 60), hidden: !!m.hidden
+      memo: cleanStr(m.memo, 60), hidden: !!m.hidden, avatar: cleanAvatar(m.avatar)
     });
   }
   return { members: out };
