@@ -786,6 +786,7 @@
     body.in-chat .main{min-height:0;padding:8px}
     body.in-chat .chat-panel{height:calc(100dvh - 32px);min-height:0}
   }
+.team-row.is-stale { opacity: .62; }
 </style>
 </head>
 <body>
@@ -1465,9 +1466,18 @@ function memberStateOf(id) {
   const key = CONFIG.states[s.state] ? s.state : "idle";
   return { state: key, note: s.note || s.task || s.memo || "", updatedAt: s.updatedAt || 0 };
 }
+const STALE_MS = 24 * 60 * 60 * 1000; // 하루 넘게 소식이 없으면 '오래됨'
+function isStaleState(st) { return !!st.updatedAt && (Date.now() - st.updatedAt) > STALE_MS; }
 function memberLabel(m) { return m.displayName || m.name || m.id; }
 function memberShort(m) { return m.name || m.chipLabel || m.displayName || m.id; }
 function isCeoMsg(m) { return !!m && (m.senderId === "ceo" || m.role === "대표"); }
+/* 보낸 이 이름: 팀원 설정에 있는 AI면 그 이름으로 통일(메시지에 저장된 이름이 제각각이라서) */
+function senderName(m, fallback) {
+  if (!m) return fallback || "익명";
+  if (isCeoMsg(m)) return m.sender || CONFIG.ceo.name;
+  const mem = m.senderId ? memberById(m.senderId) : null;
+  return mem ? memberLabel(mem) : (m.sender || fallback || "익명");
+}
 function currentSender() {
   if (state.senderId === "ceo") {
     const c = CONFIG.ceo;
@@ -1568,7 +1578,7 @@ function isAskItem(it) {
 function itemSearchText(it) {
   if (it.kind === "msg") {
     const room = roomById(it.room);
-    return [room ? room.tabLabel : "", it.msg.sender || "", it.msg.text || ""].join(" ");
+    return [room ? room.tabLabel : "", senderName(it.msg, ""), it.msg.sender || "", it.msg.text || ""].join(" ");
   }
   const m = memberById(it.task.owner);
   return [it.task.title || "", m ? memberLabel(m) : (it.task.owner || ""), "할 일 진행 중"].join(" ");
@@ -1640,13 +1650,15 @@ function renderSideTeam() {
     const st = memberStateOf(m.id);
     const meta = CONFIG.states[st.state];
     const tone = memberTone(m);
-    return '<button type="button" class="avatar-btn" data-member-cycle="' + esc(m.id) + '" title="' + esc(memberShort(m)) + " · " + esc(meta.label) + ' (누르면 상태가 바뀌어요)">' +
+    const stale = isStaleState(st);
+    const when = st.updatedAt ? " · " + timeAgo(st.updatedAt) : "";
+    return '<button type="button" class="avatar-btn" data-member-cycle="' + esc(m.id) + '" title="' + esc(memberShort(m)) + " · " + esc(stale ? "오래됨" : meta.label) + esc(when) + ' (누르면 상태를 바꿀지 물어봐요)">' +
       avatarHtml(m) +
-      '<i class="dot" style="background:' + esc(meta.color) + '"></i>' +
+      '<i class="dot" style="background:' + esc(stale ? "#c9c2bb" : meta.color) + '"></i>' +
     "</button>";
   }).join("");
   $("side-team-names").textContent = members.map((m) => memberShort(m)).join(" · ");
-  const working = members.filter((m) => memberStateOf(m.id).state === "working").length;
+  const working = members.filter((m) => { const st = memberStateOf(m.id); return st.state === "working" && !isStaleState(st); }).length;
   $("side-team-sum").textContent = "일하는 중 " + working + "명 · 팀원 " + members.length + "명";
 }
 
@@ -1665,7 +1677,7 @@ function msgTitle(m) {
   const bracket = firstLine.match(/^\[([^\[\]]{4,60})\]/);
   if (bracket) return bracket[1].trim();
   const clean = oneLine(firstLine).replace(/^[■•·\-–—>]\s*/, "");
-  if (!clean) return (m.sender || "팀원") + "의 확인 요청";
+  if (!clean) return senderName(m, "팀원") + "의 확인 요청";
   if (clean.length <= 30) return clean;
   return clean.slice(0, 30).trim() + "…";
 }
@@ -1701,7 +1713,7 @@ function cardHtml(it) {
     const room = roomById(it.room);
     const rt = roomTone(room);
     const m = it.msg;
-    const sender = m.sender || "팀원";
+    const sender = senderName(m, "팀원");
     return '<article class="card" data-item-key="' + esc(it.key) + '">' +
         '<h3 class="card-title" data-open-request="' + esc(it.key) + '">' + esc(msgTitle(m)) + "</h3>" +
         '<div class="card-badges">' +
@@ -1779,14 +1791,16 @@ function teamRowHtml(m) {
   const st = memberStateOf(m.id);
   const meta = CONFIG.states[st.state];
   const tone = memberTone(m);
-  return '<button type="button" class="team-row" data-member-cycle="' + esc(m.id) + '" title="누르면 상태가 바뀌어요">' +
+  const stale = isStaleState(st);
+  const when = st.updatedAt ? " · " + timeAgo(st.updatedAt) : "";
+  return '<button type="button" class="team-row' + (stale ? " is-stale" : "") + '" data-member-cycle="' + esc(m.id) + '" title="누르면 상태를 바꿀지 물어봐요">' +
       avatarHtml(m, 38) +
       '<span class="team-info">' +
         "<b>" + esc(memberLabel(m)) + "</b>" +
         '<span class="duty">' + esc(m.duty || m.role || "AI") + "</span>" +
-        '<span class="note">' + esc(m.memo || st.note || "아직 올린 소식이 없어요") + "</span>" +
+        '<span class="note">' + esc((st.note || m.memo || "아직 올린 소식이 없어요") + when) + "</span>" +
       "</span>" +
-      '<span class="state-pill s-' + esc(st.state) + '"><i></i>' + esc(meta.label) + "</span>" +
+      '<span class="state-pill s-' + esc(stale ? "idle" : st.state) + '"><i></i>' + esc(stale ? "오래됨" : meta.label) + "</span>" +
     "</button>";
 }
 
@@ -1795,7 +1809,7 @@ function renderTeam() {
   const html = members.map(teamRowHtml).join("");
   if ($("team-list")) $("team-list").innerHTML = html;
   if ($("manage-team")) $("manage-team").innerHTML = html;
-  const working = members.filter((m) => memberStateOf(m.id).state === "working").length;
+  const working = members.filter((m) => { const st = memberStateOf(m.id); return st.state === "working" && !isStaleState(st); }).length;
   if ($("team-summary")) $("team-summary").textContent = "일하는 중 " + working + "명 · 팀원 " + members.length + "명";
 }
 
@@ -1806,7 +1820,7 @@ function renderNews() {
   });
   rows.sort((a, b) => (b.m.ts || 0) - (a.m.ts || 0));
   const q = state.query.trim().toLowerCase();
-  const cut = (q ? rows.filter(({ room, m }) => (oneLine(m.text) + " " + (m.sender || "") + " " + room.tabLabel).toLowerCase().indexOf(q) >= 0) : rows).slice(0, 7);
+  const cut = (q ? rows.filter(({ room, m }) => (oneLine(m.text) + " " + senderName(m, "") + " " + (m.sender || "") + " " + room.tabLabel).toLowerCase().indexOf(q) >= 0) : rows).slice(0, 7);
   if (!cut.length) {
     $("news-list").innerHTML = '<div class="empty">아직 올라온 소식이 없어요.</div>';
     return;
@@ -1816,7 +1830,7 @@ function renderNews() {
     const rt = roomTone(room);
     return '<button type="button" class="news-row" data-goto="' + esc(room.id) + '" title="' + esc(clip(text, 240)) + '">' +
         '<span class="badge ' + rt.badge + '">' + esc(room.shortLabel) + "</span>" +
-        '<span class="news-text"><b>' + esc(clip(m.sender || "익명", 12)) + "</b>" + esc(text || "(빈 메시지)") + "</span>" +
+        '<span class="news-text"><b>' + esc(clip(senderName(m), 12)) + "</b>" + esc(text || "(빈 메시지)") + "</span>" +
         '<span class="news-time">' + esc(timeAgo(m.ts)) + "</span>" +
       "</button>";
   }).join("");
@@ -1833,7 +1847,7 @@ function renderRooms() {
     const msgs = roomMessages(room.id);
     const last = msgs[msgs.length - 1];
     const today = msgs.filter((m) => dayKey(m.ts) === tKey).length;
-    const preview = last ? (last.sender || "익명") + " · " + oneLine(last.text) : "아직 대화가 없어요";
+    const preview = last ? senderName(last) + " · " + oneLine(last.text) : "아직 대화가 없어요";
     const rt = roomTone(room);
     return '<button type="button" class="room-card" data-goto="' + esc(room.id) + '" aria-label="' + esc(room.title) + ' 대화 열기">' +
         '<span class="room-mark" style="background:' + rt.mark + ";color:" + rt.ink + '">' + esc(room.mono) + "</span>" +
@@ -1951,7 +1965,7 @@ function renderFeed() {
       avatar = '<span class="avatar av-ceo" aria-hidden="true">소</span>';
     } else {
       const mem = m.senderId ? memberById(m.senderId) : null;
-      const initial = m.initial || String(m.sender || "?").trim().slice(0, 1) || "?";
+      const initial = (mem && mem.initial) || m.initial || String(m.sender || "?").trim().slice(0, 1) || "?";
       const tone = mem ? memberTone(mem) : "extra";
       avatar = (mem && mem.avatar)
         ? '<span class="avatar has-img ' + avatarClass(tone) + '" aria-hidden="true">' + avatarImg(mem.avatar) + "</span>"
@@ -1961,7 +1975,7 @@ function renderFeed() {
     html += '<div class="msg' + (isMe ? " is-me" : "") + (isTarget ? " is-target" : "") + '" data-msg-key="' + esc(m.key || "") + '">' +
         avatar +
         '<div class="msg-body">' +
-          '<div class="msg-sender">' + esc(m.sender || "익명") + role + "</div>" +
+          '<div class="msg-sender">' + esc(senderName(m)) + role + "</div>" +
           '<div class="bubble">' + esc(m.text || "") + "</div>" +
           '<div class="msg-time">' + esc(timeLabel(ts)) + "</div>" +
         "</div></div>";
@@ -2016,7 +2030,7 @@ function requireDb() {
   return true;
 }
 
-function switchTab(tabId) {
+function switchTab(tabId, opts) {
   if (tabId === "floor") tabId = "home";
   const isRoom = effectiveRooms().some((r) => r.id === tabId);
   const valid = tabId === "home" || tabId === "rooms" || tabId === "tasks" || tabId === "manage" || isRoom;
@@ -2054,7 +2068,18 @@ function switchTab(tabId) {
     renderNews();
     window.scrollTo(0, 0);
   }
-  try { history.replaceState(null, "", "#" + tabId); } catch (e) { /* file:// 등 */ }
+  const want = "#" + tabId;
+  try {
+    if (opts && opts.replace) history.replaceState(null, "", want);
+    else if (location.hash !== want) history.pushState(null, "", want); // 뒤로 가기로 이전 화면에 돌아오게
+  } catch (e) { /* file:// 등 */ }
+}
+/* 커스텀 방 주소로 바로 열면 방 목록(menuConfig)이 늦게 와서 홈으로 갔다 → 목록이 오면 그 방으로 */
+function tryPendingRoute() {
+  const want = state.pendingRoute;
+  if (!want) return;
+  if (state.tab !== "home") { state.pendingRoute = null; return; }
+  if (effectiveRooms().some((r) => r.id === want)) { state.pendingRoute = null; switchTab(want, { replace: true }); }
 }
 
 function pushMessage(roomId, payload) {
@@ -2087,6 +2112,9 @@ function cycleMemberState(id) {
   const order = ["working", "done", "idle"];
   const cur = memberStateOf(id).state;
   const next = order[(order.indexOf(cur) + 1) % order.length];
+  const mem = memberById(id);
+  const label = CONFIG.states[next] ? CONFIG.states[next].label : next;
+  if (!window.confirm((mem ? memberLabel(mem) : id) + " 상태를 '" + label + "'(으)로 바꿀까요?\n(보통은 AI가 직접 올려요)")) return;
   db.ref(wsPath("status/" + id)).update({ state: next, updatedAt: Date.now() })
     .then(() => toast("상태를 바꿨어요 ✓"))
     .catch((err) => toast("상태를 바꾸지 못했어요: " + err.message));
@@ -2751,7 +2779,11 @@ function attachWorkspace() {
   const bindNode = (node, prop) => {
     const r = db.ref(wsPath(node));
     state.refs.push(r);
-    r.on("value", (snap) => { state[prop] = snap.val() || {}; renderAll(); },
+    r.on("value", (snap) => {
+      state[prop] = snap.val() || {};
+      renderAll();
+      if (prop === "menuConfig" || prop === "rooms") tryPendingRoute();
+    },
       (err) => toast("데이터를 읽지 못했어요: " + err.message));
   };
   bindNode("status", "status");
@@ -2889,7 +2921,15 @@ function bind() {
     const senderBtn = e.target.closest("[data-sender]");
     if (senderBtn) { state.senderId = senderBtn.dataset.sender; renderSenderChips(); return; }
     const quick = e.target.closest("[data-quick]");
-    if (quick) { sendMessage(quick.dataset.quick); return; }
+    if (quick) {
+      // 바로 보내지 않고 입력칸에 넣는다(보내기를 눌러야 올라감)
+      const inp = $("memo-input");
+      inp.value = quick.dataset.quick;
+      inp.dispatchEvent(new Event("input", { bubbles: true }));
+      inp.focus();
+      toast("입력칸에 넣었어요 · 보내기를 눌러야 올라가요");
+      return;
+    }
 
     const mdel = e.target.closest("[data-member-del]");
     if (mdel) { state.pendingMemberRemove = mdel.dataset.memberDel; renderInviteList(); return; }
@@ -3015,7 +3055,14 @@ function init() {
   renderTaskList();
   renderInviteList();
   refreshIntegration();
-  switchTab(validInitialTab());
+  const wantHash = (location.hash || "").replace("#", "");
+  const firstTab = validInitialTab();
+  if (wantHash && wantHash !== firstTab) state.pendingRoute = wantHash;
+  switchTab(firstTab, { replace: true });
+  window.addEventListener("popstate", () => {
+    const h = (location.hash || "").replace("#", "");
+    switchTab(h || "home", { replace: true });
+  });
   bind();
   setConn(false, "연결 대기 중");
 
