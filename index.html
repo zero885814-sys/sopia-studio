@@ -793,6 +793,111 @@
 .team-item-btns { flex-wrap: wrap; gap: 6px; justify-content: flex-start; margin-top: 6px; }
 .team-item > .menu-item-top:first-child { flex-wrap: nowrap; }
 .team-item > .menu-item-top:first-child .menu-item-id { flex: 1 1 auto; }
+  /* ── 📅 콘텐츠 캘린더 ── */
+  .cc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:2px 0 12px;flex-wrap:wrap;min-width:0}
+  .cc-h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.3}
+  .cc-sub{margin:4px 0 0;font-size:14.5px;font-weight:600;color:var(--ink-3);line-height:1.45;word-break:keep-all}
+  .cc-refresh{flex:none}
+  .cc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+  .cc-stat{border-radius:18px;padding:10px 6px;text-align:center;background:rgba(251,249,245,.92);border:1px solid var(--glass-brd);box-shadow:0 6px 14px rgba(140,100,80,.08), inset 0 2px 3px rgba(249,247,242,.90);min-width:0}
+  .cc-stat b{display:block;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.12;color:var(--ink)}
+  .cc-stat span{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--ink-2);word-break:keep-all}
+  .cc-stat.is-ok b{color:#2C5741}
+  .cc-stat.is-miss b{color:#8A3B35}
+  .cc-accounts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px 4px;min-width:0;width:100%}
+  .cc-accounts::-webkit-scrollbar{display:none}
+  .cc-account{flex:none;min-height:44px;padding:0 14px;border-radius:999px;font-size:14.5px;font-weight:800;color:var(--ink-2);background:rgba(248,246,241,.88);border:1px solid rgba(251,249,245,.92);box-shadow:inset 0 2px 3px rgba(249,247,242,.90);white-space:nowrap}
+  .cc-account .n{font-weight:700;opacity:.72;margin-left:4px;font-size:13px}
+  .cc-account.is-on{background:linear-gradient(180deg,#E6CEBD,#D9AF97);color:#4E3424;font-weight:800;box-shadow:0 6px 14px rgba(226,140,100,.26), inset 0 2px 4px rgba(250,248,243,.90), inset 0 -3px 5px rgba(180,90,55,.12)}
+  .cc-account.is-on .n{opacity:.85}
+  .cc-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+  .cc-mode{min-height:44px;border-radius:999px;font-size:15px;font-weight:800;color:var(--ink-2);background:rgba(248,246,241,.88);border:1px solid rgba(251,249,245,.92);box-shadow:inset 0 2px 3px rgba(249,247,242,.90)}
+  .cc-mode.is-on{background:linear-gradient(180deg,#E6D2C4,#D4B098);color:#4E3424;box-shadow:0 6px 14px rgba(226,140,100,.26), inset 0 2px 4px rgba(250,248,243,.90), inset 0 -3px 5px rgba(180,90,55,.12)}
+  .cc-panel{min-width:0}
+  .cc-nav{display:flex;align-items:center;gap:8px;margin:0 0 10px;min-width:0}
+  .cc-navbtn{flex:none;min-width:44px;min-height:44px;padding:0 12px;border-radius:999px;font-size:15px;font-weight:800;color:var(--ink-2);background:rgba(248,246,241,.88);border:1px solid rgba(251,249,245,.92);box-shadow:inset 0 2px 3px rgba(249,247,242,.90)}
+  .cc-range{flex:1;min-width:0;text-align:center;font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+  .cc-today-btn{flex:none;min-height:44px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:800;color:#4E3424;background:linear-gradient(180deg,#E6CEBD,#D9AF97);box-shadow:0 6px 14px rgba(226,140,100,.24), inset 0 2px 4px rgba(250,248,243,.90)}
+  .cc-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 2px 8px;font-size:13px;font-weight:700;color:var(--ink-2)}
+  .cc-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .cc-weekhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:5px;text-align:center;font-size:13px;font-weight:800;color:var(--ink-3)}
+  .cc-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:14px}
+  .cc-day{position:relative;min-height:62px;padding:6px 2px 4px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(251,249,245,.92);border:1px solid rgba(251,249,245,.95);box-shadow:0 4px 10px rgba(140,100,80,.07);color:var(--ink);font-family:inherit}
+  .cc-day.is-empty{background:transparent;border-color:transparent;box-shadow:none;pointer-events:none}
+  .cc-day.is-today{border:2px solid #C9987C;background:rgba(251,242,234,.96)}
+  .cc-day.is-sel{background:linear-gradient(180deg,#EAD6C7,#DBBEA9);box-shadow:inset 0 0 0 2px #B98D74}
+  .cc-daynum{font-size:15px;font-weight:800;line-height:1.1}
+  .cc-day.is-today .cc-daynum{color:#7A4A2F}
+  .cc-dots{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;max-width:100%}
+  .cc-dots i{width:8px;height:8px;border-radius:50%;display:block}
+  .cc-more{font-size:11.5px;font-weight:800;color:var(--ink-3);line-height:1}
+  .cc-daytitle{margin:0 2px 8px;font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+  .cc-items{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .cc-item{border-radius:18px;padding:12px;background:rgba(251,249,245,.92);border:1px solid var(--glass-brd);box-shadow:0 6px 14px rgba(140,100,80,.08), inset 0 2px 3px rgba(249,247,242,.90);min-width:0}
+  .cc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;min-width:0}
+  .cc-badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:12.5px;font-weight:800;line-height:1.4;white-space:nowrap}
+  .cc-b-ok{background:#DCEBDF;color:#224A37}
+  .cc-b-res{background:#F1E5C6;color:#5A4312}
+  .cc-b-miss{background:#F2DAD7;color:#6E2F2B}
+  .cc-b-plan{background:#EAE5DD;color:#3E4553}
+  .cc-chtag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:7px;font-size:12.5px;font-weight:800;background:#EFE7DC;color:#5B4531}
+  .cc-ch{font-size:13.5px;font-weight:700;color:var(--ink-2);min-width:0}
+  .cc-time{margin-left:auto;font-size:13.5px;font-weight:800;color:var(--ink-3);white-space:nowrap}
+  .cc-date{font-size:13px;font-weight:800;color:var(--ink-2);background:#EFEAE2;border-radius:999px;padding:2px 8px;white-space:nowrap}
+  .cc-title{font-size:16px;font-weight:700;line-height:1.45;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+  .cc-link{display:inline-block;margin-top:6px;font-size:13.5px;font-weight:800;color:#6E4A32;text-decoration:underline}
+  .cc-empty{border-radius:18px;padding:16px 14px;background:rgba(251,249,245,.86);border:1px dashed rgba(211,166,142,.7);font-size:15px;font-weight:600;color:var(--ink-2);text-align:center;line-height:1.5}
+  .cc-sectnote{margin:0 2px 8px;font-size:13.5px;font-weight:600;color:var(--ink-3);line-height:1.45}
+  .cc-weekboard{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .cc-wday{border-radius:18px;padding:10px 12px;background:rgba(251,249,245,.9);border:1px solid var(--glass-brd);box-shadow:0 6px 14px rgba(140,100,80,.07);min-width:0}
+  .cc-wday.is-today{border:2px solid #C9987C;background:rgba(251,242,234,.96)}
+  .cc-whead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:15.5px;font-weight:800;color:var(--ink);min-width:0}
+  .cc-whead .cnt{flex:none;font-size:13px;font-weight:700;color:var(--ink-3);white-space:nowrap}
+  .cc-wempty{font-size:14px;font-weight:600;color:var(--ink-3)}
+  .cc-witems{display:flex;flex-direction:column;gap:6px}
+  .cc-witem{border-radius:12px;padding:8px 10px;background:rgba(247,243,236,.92);min-width:0}
+  .cc-witem .cc-title{font-size:15px}
+  .cc-group{min-width:0}
+  .cc-grouphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 6px;font-size:15.5px;font-weight:800;color:var(--ink)}
+  .cc-grouphead .cnt{font-size:13px;font-weight:700;color:var(--ink-3)}
+  @media (min-width:860px){
+    .cc-h2{font-size:19px}
+    .cc-sub{font-size:13px}
+    .cc-stat b{font-size:22px}
+    .cc-stat span{font-size:12px}
+    .cc-account{font-size:13px;min-height:40px;padding:0 12px}
+    .cc-account .n{font-size:12px}
+    .cc-mode{font-size:13.5px;min-height:40px}
+    .cc-navbtn{min-height:40px;min-width:40px;font-size:13.5px}
+    .cc-today-btn{min-height:40px;font-size:12.5px}
+    .cc-range{font-size:15.5px}
+    .cc-legend{font-size:12px}
+    .cc-weekhead{font-size:12px}
+    .cc-day{min-height:54px}
+    .cc-daynum{font-size:13.5px}
+    .cc-daytitle{font-size:15px}
+    .cc-title{font-size:14.5px}
+    .cc-witem .cc-title{font-size:13.5px}
+    .cc-item{padding:10px 12px;border-radius:16px}
+    .cc-badge{font-size:12px}
+    .cc-chtag{font-size:12px}
+    .cc-ch{font-size:12.5px}
+    .cc-time{font-size:12.5px}
+    .cc-date{font-size:12px}
+    .cc-link{font-size:12.5px}
+    .cc-empty{font-size:13.5px;padding:12px}
+    .cc-sectnote{font-size:12.5px}
+    .cc-whead{font-size:14px}
+    .cc-whead .cnt{font-size:12px}
+    .cc-wempty{font-size:12.5px}
+    .cc-grouphead{font-size:14px}
+    .cc-grouphead .cnt{font-size:12px}
+    .cc-weekboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  }
+  @media (min-width:1120px){
+    .cc-weekboard{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  .side-item .ico .cc-ico{font-size:17px;line-height:1}
 </style>
 </head>
 <body>
@@ -902,6 +1007,64 @@
           <div class="panel-head"><h3 id="news-title">최근 올라온 소식</h3><span class="sub">누르면 그 방으로 가요</span></div>
           <div class="news-list" id="news-list"></div>
         </section>
+      </div>
+    </section>
+
+    <!-- 📅 콘텐츠 캘린더 -->
+    <section class="view" id="view-calendar" hidden aria-label="콘텐츠 캘린더">
+      <div class="cc-head">
+        <div>
+          <h2 class="cc-h2">📅 콘텐츠 캘린더</h2>
+          <p class="cc-sub" id="cc-sub">콘텐츠 캘린더를 불러오는 중이에요…</p>
+        </div>
+        <button type="button" class="clay-btn btn-cream btn-sm cc-refresh" id="cc-refresh">↻ 새로고침</button>
+      </div>
+
+      <div class="cc-stats" id="cc-stats"></div>
+      <div class="cc-accounts" id="cc-accounts" role="group" aria-label="계정별 보기"></div>
+      <div class="cc-modes" id="cc-modes" role="group" aria-label="보기 방식">
+        <button type="button" class="cc-mode is-on" data-cc-mode="month">월간</button>
+        <button type="button" class="cc-mode" data-cc-mode="week">주간</button>
+        <button type="button" class="cc-mode" data-cc-mode="missed">누락</button>
+        <button type="button" class="cc-mode" data-cc-mode="list">목록</button>
+      </div>
+
+      <div class="cc-panel" id="cc-panel-month">
+        <div class="cc-nav">
+          <button type="button" class="cc-navbtn" id="cc-prev-month" aria-label="이전 달">◀</button>
+          <div class="cc-range" id="cc-month-label">이번 달</div>
+          <button type="button" class="cc-navbtn" id="cc-next-month" aria-label="다음 달">▶</button>
+          <button type="button" class="cc-today-btn" id="cc-today-btn">오늘</button>
+        </div>
+        <div class="cc-legend">
+          <span><i style="background:#5E8C72"></i>발행완료</span>
+          <span><i style="background:#C2A04E"></i>예약완료</span>
+          <span><i style="background:#C07A75"></i>기한 지난 누락</span>
+          <span><i style="background:#A39A90"></i>예정·기획</span>
+        </div>
+        <div class="cc-weekhead" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+        <div class="cc-grid" id="cc-month-grid"></div>
+        <h3 class="cc-daytitle" id="cc-day-title">오늘 일정</h3>
+        <div class="cc-items" id="cc-day-list"></div>
+      </div>
+
+      <div class="cc-panel" id="cc-panel-week" hidden>
+        <div class="cc-nav">
+          <button type="button" class="cc-navbtn" id="cc-prev-week" aria-label="이전 주">◀</button>
+          <div class="cc-range" id="cc-week-label"></div>
+          <button type="button" class="cc-navbtn" id="cc-next-week" aria-label="다음 주">▶</button>
+          <button type="button" class="cc-today-btn" id="cc-today-week">이번 주</button>
+        </div>
+        <div class="cc-weekboard" id="cc-week-board"></div>
+      </div>
+
+      <div class="cc-panel" id="cc-panel-missed" hidden>
+        <p class="cc-sectnote">발행일이 지났는데 발행완료·예약완료가 아닌 일정이에요 · 오래된 것부터</p>
+        <div class="cc-items" id="cc-missed-list"></div>
+      </div>
+
+      <div class="cc-panel" id="cc-panel-list" hidden>
+        <div class="cc-items" id="cc-all-list"></div>
       </div>
     </section>
 
@@ -1624,6 +1787,7 @@ function renderSideNav() {
       (pendingRooms[t.id] ? '<span class="unread" aria-label="확인할 메시지 있음"></span>' : "") +
     "</button>";
   let html = itemHtml({ id: "home", tabLabel: "홈 브리핑", icon: ICONS.home });
+  html += itemHtml({ id: "calendar", tabLabel: "콘텐츠 캘린더", icon: '<span class="cc-ico" aria-hidden="true">📅</span>', tone: "#7A4A2F" });
   groupRooms(visibleRooms()).forEach((g) => {
     if (g.name) html += '<div class="side-group">' + esc(g.name) + "</div>";
     html += g.rooms.map((r) => itemHtml({ id: r.id, tabLabel: r.tabLabel, icon: roomIcon(r), tone: roomTone(r).ink })).join("");
@@ -1637,6 +1801,7 @@ function renderRoomChips() {
     '<button type="button" class="room-chip ' + (state.tab === t.id ? "is-on" : "") + '" data-tab="' + esc(t.id) + '">' +
       (t.dot ? '<i class="dot" style="background:' + esc(t.dot) + '"></i>' : "") + esc(t.tabLabel) + "</button>";
   let html = chip({ id: "home", tabLabel: "홈" });
+  html += chip({ id: "calendar", tabLabel: "📅 콘텐츠 캘린더" });
   groupRooms(visibleRooms()).forEach((g) => {
     if (g.name) html += '<span class="chip-group">' + esc(g.name) + "</span>";
     html += g.rooms.map((r) => chip({ id: r.id, tabLabel: r.tabLabel, dot: roomTone(r).dot })).join("");
@@ -1650,7 +1815,8 @@ function renderTabbar() {
   const active = state.tab === "home" ? "home"
     : (state.tab === "rooms" || isRoom) ? "rooms"
     : state.tab === "tasks" ? "tasks"
-    : state.tab === "manage" ? "manage" : "home";
+    : state.tab === "manage" ? "manage"
+    : state.tab === "calendar" ? "" : "home";
   Array.from(document.querySelectorAll("#tabbar [data-mtab]")).forEach((b) => {
     b.classList.toggle("is-on", b.dataset.mtab === active);
   });
@@ -2032,6 +2198,7 @@ function renderAll() {
   renderInviteList();
   renderSenderChips();
   if (roomById(state.tab)) renderFeed();
+  if (state.tab === "calendar") renderCalendarView();
 }
 
 /* ============================================================
@@ -2045,7 +2212,7 @@ function requireDb() {
 function switchTab(tabId, opts) {
   if (tabId === "floor") tabId = "home";
   const isRoom = effectiveRooms().some((r) => r.id === tabId);
-  const valid = tabId === "home" || tabId === "rooms" || tabId === "tasks" || tabId === "manage" || isRoom;
+  const valid = tabId === "home" || tabId === "calendar" || tabId === "rooms" || tabId === "tasks" || tabId === "manage" || isRoom;
   if (!valid) tabId = "home";
   if (isRoom) state.lastRoom = tabId;
   state.tab = tabId;
@@ -2056,6 +2223,7 @@ function switchTab(tabId, opts) {
   $("view-chat").hidden = !isRoom;
   $("view-rooms").hidden = tabId !== "rooms";
   $("view-tasks").hidden = tabId !== "tasks";
+  $("view-calendar").hidden = tabId !== "calendar";
   $("view-manage").hidden = tabId !== "manage";
 
   renderSideNav();
@@ -2073,6 +2241,9 @@ function switchTab(tabId, opts) {
     window.scrollTo(0, 0);
   } else if (tabId === "manage") {
     renderTeam();
+    window.scrollTo(0, 0);
+  } else if (tabId === "calendar") {
+    openCalendarView();
     window.scrollTo(0, 0);
   } else {
     renderCards();
@@ -2847,6 +3018,7 @@ function attachWorkspace() {
   bindNode("rooms", "rooms");
   bindNode("menuConfig", "menuConfig");
   bindNode("teamConfig", "teamConfig");
+  bindNode("contentCalendar", "contentCalendar");
   renderAll();
 }
 
@@ -2903,7 +3075,7 @@ function changeKey() {
 function validInitialTab() {
   let h = (location.hash || "").replace("#", "");
   if (h === "floor") h = "home";
-  return h === "home" || h === "rooms" || h === "tasks" || h === "manage" || effectiveRooms().some((r) => r.id === h) ? h : "home";
+  return h === "home" || h === "calendar" || h === "rooms" || h === "tasks" || h === "manage" || effectiveRooms().some((r) => r.id === h) ? h : "home";
 }
 
 /* ============================================================
@@ -3059,6 +3231,7 @@ function bind() {
     state.query = e.target.value || "";
     renderCards();
     renderNews();
+    if (state.tab === "calendar") renderCalendarView();
   });
 
   $("chat-back").addEventListener("click", () => { switchTab("rooms"); });
@@ -3133,6 +3306,7 @@ function init() {
     switchTab(h || "home", { replace: true });
   });
   bind();
+  bindCalendar();
   setConn(false, "연결 대기 중");
 
   // ── Firebase 연결 ──
@@ -3168,6 +3342,384 @@ function init() {
     } else {
       showLock("");
     }
+  }
+}
+
+/* ============================================================
+   ⑧ 📅 콘텐츠 캘린더 — 노션 '콘텐츠 캘린더'를 계정별 · 월간/주간으로
+   ============================================================ */
+const CC_REMOTE = false;   // 미니앱: 백엔드 api/content-calendar · GitHub Pages: Firebase contentCalendar 실시간
+const CC_DEFAULT_ACCOUNTS = [
+  { id: "data_oven", handle: "@data_oven", label: "Data Oven", emoji: "💻" },
+  { id: "oven_studio_ai", handle: "@oven_studio_ai", label: "Data Baking Oven", emoji: "🍰" },
+  { id: "bread_mountain", handle: "@bread_mountain", label: "Bread Mountain", emoji: "🥐" },
+  { id: "my8day", handle: "@my8day", label: "my8day", emoji: "🏔️" },
+  { id: "other", handle: "기타", label: "기타 채널", emoji: "📁" }
+];
+const CC_DOT = { ok: "#5E8C72", res: "#C2A04E", miss: "#C07A75", plan: "#A39A90" };
+const ccState = { mode: "month", acct: "ALL", month: "", weekStart: "", selected: "", loading: false, error: "", fetchedAt: 0 };
+
+function ccAcctOf(it) {
+  if (it && it.acct) return String(it.acct);
+  const ch = String((it && it.channel) || "");
+  if (ch.indexOf("Data Oven") === 0) return "data_oven";
+  if (ch.indexOf("Data Baking Oven") === 0) return "oven_studio_ai";
+  if (ch.indexOf("bread_mountain") >= 0) return "bread_mountain";
+  if (ch.indexOf("my8day") >= 0) return "my8day";
+  return "other";
+}
+
+function ccNormalize(raw) {
+  const out = { loaded: false, items: [], today: "", updatedAt: 0, source: "", accounts: [], channels: [] };
+  if (!raw || typeof raw !== "object") return out;
+  out.loaded = true;
+  out.today = raw.today ? String(raw.today) : todayKey();
+  out.updatedAt = Number(raw.updatedAt || 0) || 0;
+  out.source = String(raw.source || "");
+  if (Array.isArray(raw.accounts)) out.accounts = raw.accounts.filter((a) => a && a.id);
+  if (Array.isArray(raw.channels)) out.channels = raw.channels.filter((c) => typeof c === "string");
+  const src = raw.items || {};
+  let arr;
+  if (Array.isArray(src)) arr = src;
+  else if (typeof src === "object") arr = Object.keys(src).map((k) => src[k]);
+  else arr = [];
+  arr.forEach((it) => {
+    if (!it || typeof it !== "object" || !it.date) return;
+    out.items.push({
+      id: String(it.id || ""),
+      date: String(it.date),
+      time: String(it.time || ""),
+      title: String(it.title || ""),
+      channel: String(it.channel || ""),
+      acct: ccAcctOf(it),
+      ch_tag: String(it.ch_tag || ""),
+      status: String(it.status || ""),
+      done: !!it.done,
+      url: String(it.url || "")
+    });
+  });
+  out.items.sort((a, b) => (ccSortKey(a) < ccSortKey(b) ? -1 : ccSortKey(a) > ccSortKey(b) ? 1 : 0));
+  return out;
+}
+
+function ccSortKey(it) { return it.date + "|" + (it.time || "99:99") + "|" + it.title; }
+function ccByDateAsc(a, b) { return ccSortKey(a) < ccSortKey(b) ? -1 : ccSortKey(a) > ccSortKey(b) ? 1 : 0; }
+function ccByDateDesc(a, b) { return ccSortKey(b) < ccSortKey(a) ? -1 : ccSortKey(b) > ccSortKey(a) ? 1 : 0; }
+
+function ccDateAdd(ds, days) {
+  const d = new Date(ds + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function ccWeekdayIdx(ds) { return (new Date(ds + "T00:00:00Z").getUTCDay() + 6) % 7; }
+function ccMondayOf(ds) { return ccDateAdd(ds, -ccWeekdayIdx(ds)); }
+function ccMonthDays(ym) {
+  const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7));
+  return new Date(Date.UTC(y, m, 0)).getUTCDate();
+}
+function ccMonthLabel(ym) { return ym.slice(0, 4) + "년 " + Number(ym.slice(5, 7)) + "월"; }
+function ccWday(ds) { return ["일", "월", "화", "수", "목", "금", "토"][new Date(ds + "T00:00:00Z").getUTCDay()]; }
+function ccDateTitle(ds) { return ds.slice(0, 7).replace("-", ".") + "." + ds.slice(8, 10) + " (" + ccWday(ds) + ")"; }
+function ccRangeLabel(a, b) {
+  const f = (ds) => (ds.slice(0, 4) !== b.slice(0, 4) ? ds.slice(0, 4) + "/" : "") + ds.slice(5, 7) + "/" + ds.slice(8, 10);
+  return f(a) + " ~ " + f(b);
+}
+function ccTimeLabel(ms) {
+  try { return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(ms)); }
+  catch (e) { return ""; }
+}
+
+function ccClassify(it, today) {
+  if (it.status === "발행완료" || it.done) return "ok";
+  if (it.status === "예약완료") return "res";
+  if (it.date <= today) return "miss";
+  return "plan";
+}
+
+function ccBadgeHtml(it, k) {
+  const cls = k === "ok" ? "cc-b-ok" : k === "res" ? "cc-b-res" : k === "miss" ? "cc-b-miss" : "cc-b-plan";
+  const text = k === "ok" ? "발행완료" : k === "res" ? "예약완료" : k === "miss" ? "누락" : (it.status || "기획");
+  return '<span class="cc-badge ' + cls + '">' + esc(text) + "</span>";
+}
+
+function ccItemHtml(it, today, withDate) {
+  const k = ccClassify(it, today);
+  return '<article class="cc-item cc-k-' + k + '">' +
+    '<div class="cc-meta">' + ccBadgeHtml(it, k) +
+      (withDate ? '<span class="cc-date">' + esc(ccDateTitle(it.date)) + "</span>" : "") +
+      (it.ch_tag ? '<span class="cc-chtag">' + esc(it.ch_tag) + "</span>" : "") +
+      '<span class="cc-ch">' + esc(it.channel || "채널 없음") + "</span>" +
+      (it.time ? '<span class="cc-time">' + esc(it.time) + "</span>" : "") +
+    "</div>" +
+    '<div class="cc-title">' + esc(it.title || "(제목 없음)") + "</div>" +
+    (it.url ? '<a class="cc-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">노션에서 열기 ↗</a>' : "") +
+  "</article>";
+}
+
+function ccFiltered(items) {
+  const q = String(state.query || "").trim().toLowerCase();
+  return items.filter((it) => {
+    if (ccState.acct !== "ALL" && it.acct !== ccState.acct) return false;
+    if (q && it.title.toLowerCase().indexOf(q) < 0 && it.channel.toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+
+function ccAccountList(data) {
+  const defs = (data.accounts && data.accounts.length ? data.accounts : CC_DEFAULT_ACCOUNTS).slice();
+  const known = {};
+  defs.forEach((a) => { known[a.id] = true; });
+  data.items.forEach((it) => {
+    if (!known[it.acct]) { known[it.acct] = true; defs.push({ id: it.acct, handle: it.acct, label: it.acct, emoji: "📁" }); }
+  });
+  return defs;
+}
+
+function renderCCStats(list, today) {
+  const el = $("cc-stats");
+  const ym = ccState.month;
+  let done = 0, miss = 0;
+  list.forEach((it) => {
+    const k = ccClassify(it, today);
+    if (k === "miss") miss++;
+    if (it.date.slice(0, 7) === ym && (k === "ok" || k === "res")) done++;
+  });
+  el.innerHTML =
+    '<div class="cc-stat is-ok"><b>' + done + '</b><span>' + Number(ym.slice(5, 7)) + '월 완료·예약</span></div>' +
+    '<div class="cc-stat is-miss"><b>' + miss + '</b><span>지난 누락</span></div>' +
+    '<div class="cc-stat"><b>' + list.length + '</b><span>선택 계정 전체</span></div>';
+}
+
+function renderCCAccounts(data) {
+  const el = $("cc-accounts");
+  const counts = {}; let total = 0;
+  data.items.forEach((it) => { counts[it.acct] = (counts[it.acct] || 0) + 1; total++; });
+  let html = '<button type="button" class="cc-account' + (ccState.acct === "ALL" ? " is-on" : "") + '" data-cc-acct="ALL">전체<span class="n">' + total + "</span></button>";
+  ccAccountList(data).forEach((a) => {
+    const n = counts[a.id] || 0;
+    if (!n) return;
+    const label = (a.emoji ? a.emoji + " " : "") + (a.handle || a.label || a.id);
+    html += '<button type="button" class="cc-account' + (ccState.acct === a.id ? " is-on" : "") + '" data-cc-acct="' + esc(a.id) + '">' + esc(label) + '<span class="n">' + n + "</span></button>";
+  });
+  el.innerHTML = html;
+}
+
+function renderCCMonth(list, today) {
+  const ym = ccState.month;
+  $("cc-month-label").textContent = ccMonthLabel(ym);
+  const grid = $("cc-month-grid");
+  const lead = ccWeekdayIdx(ym + "-01");
+  const days = ccMonthDays(ym);
+  const byDate = {};
+  list.forEach((it) => { if (it.date.slice(0, 7) === ym) { (byDate[it.date] = byDate[it.date] || []).push(it); } });
+  let html = "";
+  for (let i = 0; i < lead; i++) html += '<span class="cc-day is-empty" aria-hidden="true"></span>';
+  for (let d = 1; d <= days; d++) {
+    const ds = ym + "-" + String(d).padStart(2, "0");
+    const arr = byDate[ds] || [];
+    let dots = "";
+    arr.slice(0, 4).forEach((it) => { dots += '<i style="background:' + CC_DOT[ccClassify(it, today)] + '"></i>'; });
+    if (arr.length > 4) dots += '<b class="cc-more">+' + (arr.length - 4) + "</b>";
+    const cls = "cc-day" + (ds === today ? " is-today" : "") + (ds === ccState.selected ? " is-sel" : "");
+    html += '<button type="button" class="' + cls + '" data-cc-day="' + ds + '" aria-label="' + d + "일 일정 " + arr.length + '건"' + (ds === ccState.selected ? ' aria-pressed="true"' : "") + ">" +
+      '<span class="cc-daynum">' + d + "</span>" +
+      '<span class="cc-dots">' + dots + "</span>" +
+    "</button>";
+  }
+  grid.innerHTML = html;
+
+  const ds = ccState.selected;
+  $("cc-day-title").textContent = ccDateTitle(ds) + " 일정";
+  const dayItems = list.filter((it) => it.date === ds);
+  const box = $("cc-day-list");
+  if (!dayItems.length) {
+    box.innerHTML = '<div class="cc-empty">이 날은 선택한 계정의 일정이 없어요</div>';
+  } else {
+    box.innerHTML = dayItems.map((it) => ccItemHtml(it, today)).join("");
+  }
+}
+
+function renderCCWeek(list, today) {
+  const start = ccState.weekStart;
+  const end = ccDateAdd(start, 6);
+  $("cc-week-label").textContent = ccRangeLabel(start, end);
+  const board = $("cc-week-board");
+  let html = "";
+  for (let i = 0; i < 7; i++) {
+    const ds = ccDateAdd(start, i);
+    const arr = list.filter((it) => it.date === ds);
+    html += '<div class="cc-wday' + (ds === today ? " is-today" : "") + '">' +
+      '<div class="cc-whead"><span>' + esc(ccDateTitle(ds)) + (ds === today ? " · 오늘" : "") + '</span><span class="cnt">' + arr.length + "건</span></div>";
+    if (!arr.length) html += '<div class="cc-wempty">등록된 일정이 없어요</div>';
+    else html += '<div class="cc-witems">' + arr.map((it) => {
+      const k = ccClassify(it, today);
+      return '<div class="cc-witem">' +
+        '<div class="cc-meta">' + ccBadgeHtml(it, k) +
+          (it.ch_tag ? '<span class="cc-chtag">' + esc(it.ch_tag) + "</span>" : "") +
+          '<span class="cc-ch">' + esc(it.channel || "채널 없음") + "</span>" +
+          (it.time ? '<span class="cc-time">' + esc(it.time) + "</span>" : "") +
+        "</div>" +
+        '<div class="cc-title">' + esc(it.title || "(제목 없음)") + "</div>" +
+        (it.url ? '<a class="cc-link" href="' + esc(it.url) + '" target="_blank" rel="noopener">노션에서 열기 ↗</a>' : "") +
+      "</div>";
+    }).join("") + "</div>";
+    html += "</div>";
+  }
+  board.innerHTML = html;
+}
+
+function renderCCMissed(list, today) {
+  const box = $("cc-missed-list");
+  const miss = list.filter((it) => ccClassify(it, today) === "miss").sort(ccByDateAsc);
+  if (!miss.length) {
+    box.innerHTML = '<div class="cc-empty">선택한 계정에 누락된 일정이 없어요 🎉</div>';
+    return;
+  }
+  box.innerHTML = miss.map((it) => ccItemHtml(it, today, true)).join("");
+}
+
+function renderCCList(list, today) {
+  const box = $("cc-all-list");
+  const sorted = list.slice().sort(ccByDateAsc);
+  if (!sorted.length) {
+    box.innerHTML = '<div class="cc-empty">보여 줄 일정이 없어요</div>';
+    return;
+  }
+  const groups = []; const idx = {};
+  sorted.forEach((it) => {
+    if (!(it.date in idx)) { idx[it.date] = groups.length; groups.push({ date: it.date, items: [] }); }
+    groups[idx[it.date]].items.push(it);
+  });
+  box.innerHTML = groups.map((g) =>
+    '<div class="cc-group"><div class="cc-grouphead"><span>' + esc(ccDateTitle(g.date)) + '</span><span class="cnt">' + g.items.length + "건</span></div>" +
+    g.items.map((it) => ccItemHtml(it, today)).join("") + "</div>"
+  ).join("");
+}
+
+function renderCalendarView() {
+  if (!$("view-calendar")) return;
+  const data = ccNormalize(state.contentCalendar);
+  const today = todayKey();
+  if (!ccState.month) ccState.month = today.slice(0, 7);
+  if (!ccState.weekStart) ccState.weekStart = ccMondayOf(today);
+  if (!ccState.selected) ccState.selected = today;
+
+  const sub = $("cc-sub");
+  if (ccState.error) sub.textContent = ccState.error;
+  else if (!data.loaded) sub.textContent = (CC_REMOTE ? "콘텐츠 캘린더를 불러오는 중이에요…" : "노션 콘텐츠 캘린더를 불러오는 중이에요…");
+  else {
+    const when = data.updatedAt ? ccTimeLabel(data.updatedAt) : "";
+    sub.textContent = "노션 콘텐츠 캘린더 " + data.items.length + "건" + (when ? " · " + when + " 기준" : "") + (data.source === "firebase" ? " · Firebase 저장본" : "");
+  }
+  const refresh = $("cc-refresh");
+  if (refresh) { refresh.hidden = !CC_REMOTE; refresh.disabled = ccState.loading; refresh.textContent = ccState.loading ? "불러오는 중…" : "↻ 새로고침"; }
+
+  document.querySelectorAll(".cc-mode").forEach((b) => b.classList.toggle("is-on", b.dataset.ccMode === ccState.mode));
+  ["month", "week", "missed", "list"].forEach((m) => { $("cc-panel-" + m).hidden = ccState.mode !== m; });
+
+  if (!data.loaded) {
+    $("cc-stats").innerHTML = "";
+    $("cc-accounts").innerHTML = "";
+    $("cc-month-grid").innerHTML = "";
+    $("cc-day-list").innerHTML = '<div class="cc-empty">' + esc(CC_REMOTE ? "콘텐츠 캘린더를 불러오는 중이에요…" : "입장하면 콘텐츠 캘린더가 보여요") + "</div>";
+    $("cc-week-board").innerHTML = "";
+    $("cc-missed-list").innerHTML = "";
+    $("cc-all-list").innerHTML = "";
+    return;
+  }
+
+  const list = ccFiltered(data.items);
+  renderCCStats(list, today);
+  renderCCAccounts(data);
+  if (ccState.mode === "month") renderCCMonth(list, today);
+  else if (ccState.mode === "week") renderCCWeek(list, today);
+  else if (ccState.mode === "missed") renderCCMissed(list, today);
+  else renderCCList(list, today);
+}
+
+function ccMoveMonth(delta) {
+  const ym = ccState.month || todayKey().slice(0, 7);
+  let y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) + delta;
+  if (m < 1) { m = 12; y -= 1; } else if (m > 12) { m = 1; y += 1; }
+  ccState.month = y + "-" + String(m).padStart(2, "0");
+  const today = todayKey();
+  if (ccState.selected.slice(0, 7) !== ccState.month) ccState.selected = today.slice(0, 7) === ccState.month ? today : ccState.month + "-01";
+  renderCalendarView();
+}
+
+function ccGoToday() {
+  const today = todayKey();
+  ccState.month = today.slice(0, 7);
+  ccState.selected = today;
+  ccState.weekStart = ccMondayOf(today);
+  renderCalendarView();
+}
+
+function openCalendarView() {
+  renderCalendarView();
+  if (CC_REMOTE && (!state.contentCalendar || Date.now() - (ccState.fetchedAt || 0) > 60000)) ccLoad(false);
+}
+
+async function ccFetchJson(url) {
+  const res = await fetch(url, { headers: { "Accept": "application/json" }, cache: "no-store" });
+  let data = null;
+  try { data = await res.json(); } catch (e) { data = null; }
+  if (!res.ok || !data || data.ok === false) throw new Error((data && data.error) || ("http_" + res.status));
+  return data;
+}
+
+async function ccLoad(force) {
+  if (!CC_REMOTE || ccState.loading) return;
+  ccState.loading = true;
+  ccState.error = "";
+  renderCalendarView();
+  try {
+    const data = await ccFetchJson(force ? "api/content-calendar?refresh=1" : "api/content-calendar");
+    state.contentCalendar = data;
+    ccState.fetchedAt = Date.now();
+    ccState.loading = false;
+    renderCalendarView();
+    if (force) toast("콘텐츠 캘린더를 새로 불러왔어요 ✓");
+  } catch (err) {
+    // 노션을 못 부르면 Firebase contentCalendar에 마지막으로 맞춰 둔 내용으로 폴백
+    try {
+      const fb = await ccFetchJson("api/content-calendar?source=firebase");
+      state.contentCalendar = fb;
+      ccState.fetchedAt = Date.now();
+      ccState.loading = false;
+      renderCalendarView();
+      toast("최신 노션 대신 저장된 콘텐츠 캘린더를 보여 드려요");
+    } catch (err2) {
+      ccState.loading = false;
+      ccState.error = "지금은 콘텐츠 캘린더를 불러오지 못했어요. 잠시 뒤 새로고침을 눌러 주세요.";
+      renderCalendarView();
+      if (force) toast("콘텐츠 캘린더를 불러오지 못했어요");
+    }
+  }
+}
+
+function bindCalendar() {
+  document.addEventListener("click", (e) => {
+    const modeBtn = e.target.closest("[data-cc-mode]");
+    if (modeBtn) { ccState.mode = modeBtn.dataset.ccMode; renderCalendarView(); return; }
+    const acctBtn = e.target.closest("[data-cc-acct]");
+    if (acctBtn) { ccState.acct = acctBtn.dataset.ccAcct; renderCalendarView(); return; }
+    const dayBtn = e.target.closest("[data-cc-day]");
+    if (dayBtn && dayBtn.dataset.ccDay) { ccState.selected = dayBtn.dataset.ccDay; renderCalendarView(); return; }
+    if (e.target.closest("#cc-prev-month")) { ccMoveMonth(-1); return; }
+    if (e.target.closest("#cc-next-month")) { ccMoveMonth(1); return; }
+    if (e.target.closest("#cc-today-btn")) { ccGoToday(); return; }
+    if (e.target.closest("#cc-prev-week")) { ccState.weekStart = ccDateAdd(ccState.weekStart, -7); renderCalendarView(); return; }
+    if (e.target.closest("#cc-next-week")) { ccState.weekStart = ccDateAdd(ccState.weekStart, 7); renderCalendarView(); return; }
+    if (e.target.closest("#cc-today-week")) { ccState.weekStart = ccMondayOf(todayKey()); renderCalendarView(); return; }
+    if (e.target.closest("#cc-refresh")) { if (CC_REMOTE) ccLoad(true); else renderCalendarView(); return; }
+  });
+  if (CC_REMOTE) {
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.tab === "calendar") {
+        if (!state.contentCalendar || Date.now() - (ccState.fetchedAt || 0) > 60000) ccLoad(false);
+      }
+    });
   }
 }
 

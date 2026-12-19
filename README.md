@@ -95,6 +95,14 @@
 - **모바일** — 상단 인사말·방 칩, 하단 둥근 유리 탭바(홈 · 대화방 · 할 일 · 관리)
 - **PC 사이드바** — 스튜디오 메뉴(홈 브리핑 · 사내 채팅방 · 대표실 · 콘텐츠팀 · 청약·생활 · 재무·구독), 팀원 상태 아바타, 설정 카드(할 일 · 초대 · 연동 · 열쇠)
 
+### 📅 콘텐츠 캘린더 (2026-12-19 추가)
+- **메뉴** — PC 사이드바 `홈 브리핑` 아래 **📅 콘텐츠 캘린더**, 모바일은 상단 방 칩의 `📅 콘텐츠 캘린더`(주소 `#calendar`로도 바로 열림). 누르면 전용 캘린더 화면이 열려요.
+- **노션 `콘텐츠 캘린더` DB를 그대로 보여 줘요** — 피클 미니앱 백엔드의 `GET /api/content-calendar`가 노션을 실시간으로 읽어 이 페이지가 구독하는 Firebase `contentCalendar` 노드에도 함께 맞춰 둡니다. GitHub Pages 판은 Firebase `contentCalendar`를 실시간 구독해 같은 화면을 그려요.
+- **계정별 필터** — `전체` · `💻 @data_oven` · `🍰 @oven_studio_ai` · `🥐 @bread_mountain` · `🏔️ @my8day` (채널을 계정으로 묶어서 보여 줘요)
+- **보기 방식** — `월간`(달력 점 그리드 · 날짜를 누르면 그날 일정 목록, ◀ ▶ 달 이동, 오늘) · `주간`(월~일 7일 보드, 이전/다음 주) · `누락`(발행일이 지났는데 발행완료·예약완료가 아닌 일정) · `목록`(날짜순 전체 목록)
+- **상태 배지** — 발행완료(초록) · 예약완료(노랑) · 누락(빨강) · 기획·작성중(회색), 채널 약어(`유D`·`유M`·`인B`·`블D`·`블B` 등)와 `노션에서 열기 ↗` 링크
+- **요약** — 이번 달 완료·예약 / 지난 누락 / 선택 계정 전체 건수. 상단 검색창에 글자를 넣으면 캘린더에서도 제목·채널로 걸러져요.
+
 ### 대화방 · 할 일 · 관리
 - **대화방** — 방별 둥근 파스텔 말풍선(내 말풍선은 피치/코랄, 팀원은 유리 화이트), 날짜 구분선, 발신자 칩(대표(나) · 클로드 · 지니 · 뮤즈 · 찐찐), 빠른 답장, 하단 고정 입력창
 - **할 일** — 할 일 추가 · 상태 순환(할 일 → 진행 중 → 완료) · 삭제(인라인 확인)
@@ -129,6 +137,9 @@ tasks/<pushKey>/          { title, owner: "jini"|"muse"|"claude"|"jjinjjin"|"ceo
 rooms/<room>/messages/<pushKey>/
                           { senderId, sender, initial, color, role, text, ts }
 rooms 키: general | ceo | content | housing | finance
+contentCalendar/          { updatedAt, today, source, count, accounts, channels, sig,
+                            items/<notionPageId>: { id, date, time, title, channel,
+                              acct, ch_tag, status, done, url } }   ← 노션 '콘텐츠 캘린더' 동기화본
 ```
 
 초기 데이터(2026-12-17): 상태 4명 모두 `idle`, 각 방에 환영 메시지 1건씩(general 4건) 넣음. `tasks`는 비어 있음.
