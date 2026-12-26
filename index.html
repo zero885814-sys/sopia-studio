@@ -516,6 +516,19 @@
   .manage-card strong{display:block;font-size:17px;font-weight:800;color:var(--ink)}
   .manage-card span{display:block;font-size:14px;color:var(--ink-2);margin-top:1px;line-height:1.45}
 
+  /* ── 길게 쓰기 ── */
+  .chip.write{background:#2563eb;color:#fff;border-color:#2563eb}
+  .write-label{display:block;font-size:15.5px;font-weight:800;color:var(--ink);margin:16px 0 6px;line-height:1.5;word-break:keep-all}
+  .write-area{display:block;width:100%;min-height:120px;padding:12px 14px;border:2px solid #d5dde8;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:16.5px;line-height:1.6;resize:vertical;outline:none}
+  .write-area:focus{border-color:#2563eb}
+  .write-area.tall{min-height:45vh}
+  .write-news{margin-top:6px}
+  .write-news summary{cursor:pointer;font-weight:800}
+  .write-news div{white-space:pre-wrap;margin-top:8px}
+  .write-send{position:sticky;bottom:-22px;background:rgba(250,248,243,.97);padding:12px 0 10px;margin-top:8px}
+  .write-send button{width:100%;min-height:52px;border:0;border-radius:999px;background:#2563eb;color:#fff;font-size:17px;font-weight:800}
+  .write-send button:disabled{opacity:.5}
+
   /* ── 모달 ── */
   .modal{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
   .modal-bg{position:absolute;inset:0;background:rgba(90,66,56,.34);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -1178,6 +1191,19 @@
 </nav>
 
 <!-- AI 연동 모달 -->
+<div class="modal" id="modal-write" role="dialog" aria-modal="true" aria-labelledby="write-title" hidden>
+  <div class="modal-bg" data-close></div>
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="write-title">길게 쓰기</h2>
+      <button type="button" class="sheet-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <p class="note">Enter는 줄바꿈이에요. 쓰던 글은 이 기기에 남아요.</p>
+    <div id="write-body"></div>
+    <div class="write-send"><button type="button" id="write-send">보내기</button></div>
+  </div>
+</div>
+
 <div class="modal" id="modal-integration" role="dialog" aria-modal="true" aria-labelledby="integration-title" hidden>
   <div class="modal-bg" data-close></div>
   <div class="sheet">
@@ -2134,7 +2160,7 @@ function renderSenderChips() {
 }
 
 function renderQuickRow() {
-  $("quick-row").innerHTML = CONFIG.quickReplies.map((q) =>
+  $("quick-row").innerHTML = '<button type="button" class="chip write" data-open-modal="write">✍️ 길게 쓰기</button>' + CONFIG.quickReplies.map((q) =>
     '<button type="button" class="chip quick" data-quick="' + esc(q) + '">' + esc(q) + "</button>"
   ).join("");
 }
@@ -2318,6 +2344,64 @@ function sendCeoMessage(roomId, text) {
   return pushMessage(roomId, {
     senderId: "ceo", sender: c.name, initial: c.initial, color: "#C99C82", role: c.role, text: text, ts: Date.now()
   });
+}
+
+/* ── 길게 쓰기: 방에 7일 안의 질문지가 있으면 질문마다 칸을 만든다 ── */
+let writeCtx = null;
+
+function openWrite() {
+  const room = roomById(state.tab);
+  if (!room) return;
+  const sheet = roomMessages(room.id)
+    .filter((m) => /^\[[^\]\n]*질문지/.test(m.text || "") && Date.now() - m.ts < 7 * 86400000)
+    .pop();
+  const parts = sheet ? sheet.text.split(/\n질문\n/) : [];
+  const questions = (parts[1] || "").split("\n").filter((l) => /^\d+\. /.test(l));
+  const no = ((sheet && sheet.text.match(/#(\d+)/)) || [])[1] || "";
+  writeCtx = { roomId: room.id, sheet: questions.length ? sheet : null, no: no };
+
+  const base = "sopia_write_" + room.id + "_" + (writeCtx.sheet ? sheet.ts : "free") + "_";
+  const box = (key, label, tall) =>
+    '<label class="write-label">' + esc(label) + '</label><textarea class="write-area' + (tall ? " tall" : "") +
+    '" data-key="' + esc(key) + '" data-store="' + esc(base + key) + '" aria-label="' + esc(label) + '"></textarea>';
+
+  $("write-title").textContent = writeCtx.sheet ? "질문지 답하기" + (no ? " #" + no : "") : room.title + "에 길게 쓰기";
+  $("write-body").innerHTML = writeCtx.sheet
+    ? '<details class="note write-news"><summary>소식과 제목 후보 보기</summary><div>' + esc(parts[0].trim()) + "</div></details>" +
+      questions.map((q) => box(q.match(/^\d+/)[0], q)).join("") +
+      box("제목", "제목은 어느 쪽이 좋으세요? (A / B / 직접 적기)") +
+      box("그 밖에", "그 밖에 넣고 싶은 말 (자유롭게)")
+    : box("free", "내용", true);
+  $("write-body").querySelectorAll("textarea").forEach((a) => {
+    a.value = localStorage.getItem(a.dataset.store) || "";
+    a.addEventListener("input", () => { localStorage.setItem(a.dataset.store, a.value); });
+  });
+  openModal($("modal-write"));
+}
+
+function sendWrite() {
+  if (!writeCtx || !requireDb()) return;
+  const areas = Array.from($("write-body").querySelectorAll("textarea")).filter((a) => a.value.trim());
+  if (!areas.length) { toast("적은 내용이 없어요"); return; }
+  const btn = $("write-send");
+  btn.disabled = true;
+  let sending;
+  if (writeCtx.sheet) {
+    const head = writeCtx.no ? "[뉴스레터 답 #" + writeCtx.no + "]" : "[질문지 답]";
+    sending = sendCeoMessage(writeCtx.roomId, head + "\n" + areas.map((a) => a.dataset.key + ". " + a.value.trim()).join("\n"));
+  } else {
+    const s = currentSender();
+    sending = pushMessage(writeCtx.roomId, {
+      senderId: s.senderId, sender: s.senderName, initial: s.initial, color: s.color, role: s.senderRole,
+      text: areas[0].value.trim(), ts: Date.now()
+    });
+  }
+  sending.then(() => {
+    areas.forEach((a) => { localStorage.removeItem(a.dataset.store); a.value = ""; });
+    closeModal($("modal-write"));
+    toast("보냈어요 ✓");
+  }).catch((err) => toast("보내지 못했어요: " + err.message))
+    .finally(() => { btn.disabled = false; });
 }
 
 function cycleMemberState(id) {
@@ -3128,6 +3212,7 @@ function bind() {
       else if (modalBtn.dataset.openModal === "integration") { refreshIntegration(); openModal($("modal-integration")); }
       else if (modalBtn.dataset.openModal === "menu") { openMenuEditor(); }
       else if (modalBtn.dataset.openModal === "team") { openTeamEditor(); }
+      else if (modalBtn.dataset.openModal === "write") { openWrite(); }
       return;
     }
     const closer = e.target.closest("[data-close]");
@@ -3278,6 +3363,8 @@ function bind() {
     input.value = "";
     input.focus();
   });
+
+  $("write-send").addEventListener("click", sendWrite);
 
   $("invite-form").addEventListener("submit", (e) => { e.preventDefault(); addMember(); });
 
