@@ -517,6 +517,7 @@
   .manage-card span{display:block;font-size:14px;color:var(--ink-2);margin-top:1px;line-height:1.45}
 
   /* ── 길게 쓰기 ── */
+  .bubble-img{display:block;width:100%;max-width:480px;height:auto;margin-top:8px;border-radius:12px}
   .chip.write{background:#2563eb;color:#fff;border-color:#2563eb}
   .write-label{display:block;font-size:15.5px;font-weight:800;color:var(--ink);margin:16px 0 6px;line-height:1.5;word-break:keep-all}
   .write-area{display:block;width:100%;min-height:120px;padding:12px 14px;border:2px solid #d5dde8;border-radius:14px;background:#fff;color:var(--ink);font:inherit;font-size:16.5px;line-height:1.6;resize:vertical;outline:none}
@@ -2160,7 +2161,7 @@ function renderSenderChips() {
 }
 
 function renderQuickRow() {
-  $("quick-row").innerHTML = '<button type="button" class="chip write" data-open-modal="write">✍️ 길게 쓰기</button>' + CONFIG.quickReplies.map((q) =>
+  $("quick-row").innerHTML = '<button type="button" class="chip write" data-open-modal="write">✍️ 길게 쓰기</button><button type="button" class="chip write" data-open-modal="draw">🎨 그림 맡기기</button>' + CONFIG.quickReplies.map((q) =>
     '<button type="button" class="chip quick" data-quick="' + esc(q) + '">' + esc(q) + "</button>"
   ).join("");
 }
@@ -2210,7 +2211,8 @@ function renderFeed() {
         avatar +
         '<div class="msg-body">' +
           '<div class="msg-sender">' + esc(senderName(m)) + role + "</div>" +
-          '<div class="bubble">' + esc(m.text || "") + "</div>" +
+          '<div class="bubble">' + esc(m.text || "") +
+            (/^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(m.img || "") ? '<img class="bubble-img" src="' + m.img + '" alt="만든 그림">' : "") + "</div>" +
           '<div class="msg-time">' + esc(timeLabel(ts)) + "</div>" +
         "</div></div>";
   });
@@ -2349,29 +2351,29 @@ function sendCeoMessage(roomId, text) {
 /* ── 길게 쓰기: 방에 7일 안의 질문지가 있으면 질문마다 칸을 만든다 ── */
 let writeCtx = null;
 
-function openWrite() {
+function openWrite(draw) {
   const room = roomById(state.tab);
   if (!room) return;
-  const sheet = roomMessages(room.id)
+  const sheet = draw ? undefined : roomMessages(room.id)
     .filter((m) => /^\[[^\]\n]*질문지/.test(m.text || "") && Date.now() - m.ts < 7 * 86400000)
     .pop();
   const parts = sheet ? sheet.text.split(/\n질문\n/) : [];
   const questions = (parts[1] || "").split("\n").filter((l) => /^\d+\. /.test(l));
   const no = ((sheet && sheet.text.match(/#(\d+)/)) || [])[1] || "";
-  writeCtx = { roomId: room.id, sheet: questions.length ? sheet : null, no: no };
+  writeCtx = { roomId: room.id, sheet: questions.length ? sheet : null, no: no, draw: !!draw };
 
-  const base = "sopia_write_" + room.id + "_" + (writeCtx.sheet ? sheet.ts : "free") + "_";
+  const base = "sopia_write_" + room.id + "_" + (draw ? "draw" : writeCtx.sheet ? sheet.ts : "free") + "_";
   const box = (key, label, tall) =>
     '<label class="write-label">' + esc(label) + '</label><textarea class="write-area' + (tall ? " tall" : "") +
     '" data-key="' + esc(key) + '" data-store="' + esc(base + key) + '" aria-label="' + esc(label) + '"></textarea>';
 
-  $("write-title").textContent = writeCtx.sheet ? "질문지 답하기" + (no ? " #" + no : "") : room.title + "에 길게 쓰기";
+  $("write-title").textContent = draw ? "그림 맡기기 (제미나이)" : writeCtx.sheet ? "질문지 답하기" + (no ? " #" + no : "") : room.title + "에 길게 쓰기";
   $("write-body").innerHTML = writeCtx.sheet
     ? '<details class="note write-news"><summary>소식과 제목 후보 보기</summary><div>' + esc(parts[0].trim()) + "</div></details>" +
       questions.map((q) => box(q.match(/^\d+/)[0], q)).join("") +
       box("제목", "제목은 어느 쪽이 좋으세요? (A / B / 직접 적기)") +
       box("그 밖에", "그 밖에 넣고 싶은 말 (자유롭게)")
-    : box("free", "내용", true);
+    : box("free", draw ? "어떤 그림인지 적어 주세요 (비율은 16:9, 4:5, 1:1, 9:16 중 적기)" : "내용", true);
   $("write-body").querySelectorAll("textarea").forEach((a) => {
     a.value = localStorage.getItem(a.dataset.store) || "";
     a.addEventListener("input", () => { localStorage.setItem(a.dataset.store, a.value); });
@@ -2389,6 +2391,8 @@ function sendWrite() {
   if (writeCtx.sheet) {
     const head = writeCtx.no ? "[뉴스레터 답 #" + writeCtx.no + "]" : "[질문지 답]";
     sending = sendCeoMessage(writeCtx.roomId, head + "\n" + areas.map((a) => a.dataset.key + ". " + a.value.trim()).join("\n"));
+  } else if (writeCtx.draw) {
+    sending = sendCeoMessage(writeCtx.roomId, "[그림] " + areas[0].value.trim());
   } else {
     const s = currentSender();
     sending = pushMessage(writeCtx.roomId, {
@@ -3212,7 +3216,8 @@ function bind() {
       else if (modalBtn.dataset.openModal === "integration") { refreshIntegration(); openModal($("modal-integration")); }
       else if (modalBtn.dataset.openModal === "menu") { openMenuEditor(); }
       else if (modalBtn.dataset.openModal === "team") { openTeamEditor(); }
-      else if (modalBtn.dataset.openModal === "write") { openWrite(); }
+      else if (modalBtn.dataset.openModal === "write") { openWrite(false); }
+      else if (modalBtn.dataset.openModal === "draw") { openWrite(true); }
       return;
     }
     const closer = e.target.closest("[data-close]");
