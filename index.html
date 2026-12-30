@@ -920,6 +920,80 @@
   @media (min-width:1120px){
     .cc-weekboard{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
+  /* 🎬 만들기 */
+  .mk-covers{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .mk-cv{flex:0 0 42%;max-width:190px;scroll-snap-align:start;display:block;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:20px;padding:8px 8px 10px;background:var(--glass-card);border:1px solid var(--glass-brd);box-shadow:0 10px 26px rgba(120,90,70,.08);min-width:0}
+  .mk-cv.is-on{box-shadow:0 10px 26px rgba(190,130,95,.22), inset 0 0 0 2px #D6A07D}
+  .mk-pic{position:relative;aspect-ratio:9/13;border-radius:14px;overflow:hidden;background:#EFE9DF}
+  .mk-pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .mk-pic .badge{position:absolute;left:7px;top:7px}
+  .mk-pic.is-empty{display:grid;place-items:center;border:2px dashed rgba(190,160,140,.6);background:rgba(247,245,240,.7);text-align:center;font-size:13.5px;font-weight:700;color:var(--ink-3);padding:8px}
+  .mk-when{font-size:12.5px;font-weight:700;color:var(--ink-3);margin-top:7px}
+  .mk-name{font-size:14.5px;font-weight:800;line-height:1.3;word-break:keep-all;margin:1px 0 6px;color:var(--ink)}
+  .mk-dots{display:flex;gap:3px}
+  .mk-dots i{flex:1;height:6px;border-radius:3px;background:#E9E3D9}
+  .mk-dots i.is-done{background:#A8C6B2}
+  .mk-dots i.is-skip{background:repeating-linear-gradient(90deg,#D9D2C7 0 3px,transparent 3px 5px)}
+  .mk-dots i.is-now{background:#C9856A;box-shadow:0 0 0 2px rgba(201,133,106,.25)}
+  .mk-dots i.is-wait{background:#E3D3A8}
+  .mk-note{font-size:12px;font-weight:700;color:var(--ink-3);margin-top:5px;word-break:keep-all}
+  .mk-cv.is-on .mk-note{color:#8A4B31}
+  .mk-now{text-align:center;padding:14px 8px 16px}
+  .mk-now small{display:block;font-size:14px;color:var(--ink-2,#4B5260);font-weight:700}
+  .mk-now h3{margin:2px 0 4px;font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.35;word-break:keep-all;color:var(--ink)}
+  .mk-now h3 mark{background:linear-gradient(transparent 58%, #EBCDB9 58%);color:inherit;padding:0 2px}
+  .mk-now p{margin:0 0 10px;font-size:14.5px;color:var(--ink-3);word-break:keep-all}
+  .mk-week,.mk-detail{border-radius:20px;padding:12px;background:var(--glass-card);border:1px solid var(--glass-brd);box-shadow:0 10px 26px rgba(120,90,70,.08)}
+  .mk-week-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .mk-week-head b{font-size:16px;color:var(--ink)}
+  .mk-week-head span{font-size:13px;color:var(--ink-3);font-weight:600}
+  .mk-days{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+  .mk-day{display:flex;gap:8px;align-items:flex-start;border-radius:14px;padding:7px 8px;background:rgba(247,245,240,.8);border:1px solid rgba(230,220,208,.7);min-width:0}
+  .mk-day.is-today{background:#FBF6EF;box-shadow:inset 0 0 0 2px #D6A07D}
+  .mk-dl{flex:0 0 52px;font-size:13px;font-weight:800;color:var(--ink-3);padding-top:2px}
+  .mk-dl.is-sun{color:#B4544A}
+  .mk-evs{flex:1;min-width:0}
+  .mk-ev{display:flex;align-items:center;gap:5px;margin-bottom:4px;min-width:0}
+  .mk-ev img{width:22px;height:32px;object-fit:cover;border-radius:5px;flex:none}
+  .mk-tg{flex:none;font-size:11px;font-weight:800;border-radius:6px;padding:2px 5px;background:#ECE7E0;color:#3E4553}
+  .mk-tg.is-ig{background:#EAD7CB;color:#59382A} .mk-tg.is-bl{background:#DEEADF;color:#2F5040}
+  .mk-tg.is-yt{background:#EADAD7;color:#64322F} .mk-tg.is-nl{background:#E3DFEF;color:#3E3968}
+  .mk-tt{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .mk-ev.is-done .mk-tt{color:var(--ink-3)}
+  .mk-ck{flex:none;font-size:11px;color:#2F5040;font-weight:800}
+  .mk-none{font-size:12.5px;color:var(--ink-3);padding-top:2px}
+  .mk-detail{margin-top:14px;padding:16px}
+  .mk-detail h3{margin:0 0 12px;font-size:19px;font-weight:800;word-break:keep-all;color:var(--ink)}
+  .mk-dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  .mk-phone{width:200px;max-width:100%;margin:0 auto;border-radius:32px;padding:9px;background:#22252B;box-shadow:0 18px 40px rgba(40,35,30,.28)}
+  .mk-phone img,.mk-phone .mk-blank{width:100%;display:block;border-radius:24px;aspect-ratio:9/16;object-fit:cover}
+  .mk-phone .mk-blank{display:grid;place-items:center;background:#3A3E46;color:#C9CDD4;font-size:13.5px;font-weight:700;text-align:center;padding:10px}
+  .mk-box{border-radius:16px;padding:12px 14px;background:rgba(255,253,248,.9);border:1px solid rgba(230,215,200,.7);min-width:0}
+  .mk-box + .mk-box{margin-top:10px}
+  .mk-box h4{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--ink-3)}
+  .mk-box p{margin:0;font-size:14.5px;white-space:pre-line;line-height:1.6;word-break:break-word;color:var(--ink);max-height:260px;overflow:auto}
+  .mk-box.is-empty p{color:var(--ink-3);font-size:14px}
+  .mk-box.is-todo{background:linear-gradient(180deg,#FCFAF6,#F6EFE5);border:1.5px solid rgba(214,160,125,.6)}
+  .mk-box.is-todo p{font-weight:700}
+  .mk-all{margin-top:10px;border-radius:16px;background:rgba(247,245,240,.85);border:1px solid rgba(230,220,208,.7)}
+  .mk-all summary{cursor:pointer;padding:11px 14px;font-size:14px;font-weight:800;color:var(--ink-3)}
+  .mk-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+  .mk-chips span{font-size:12.5px;font-weight:700;border-radius:999px;padding:5px 10px;background:#F7F5F0;border:1.5px solid rgba(190,170,150,.45);color:var(--ink-3)}
+  .mk-chips span.is-done{background:rgba(216,229,218,.6);border:1.5px dashed #A8C6B2;color:#2F5040}
+  .mk-chips span.is-now{background:#D9AF97;border:1.5px solid #C9856A;color:#4E3424}
+  .mk-chips span.is-wait{background:#F3EBD3;border:1.5px solid #D9C48F;color:#58461D}
+  .mk-chips span.is-skip{text-decoration:line-through;opacity:.7}
+  .mk-foot{margin:12px 2px 0;font-size:13.5px;color:var(--ink-3);word-break:keep-all}
+  .mk-empty{border-radius:20px;padding:26px 16px;text-align:center;font-size:15px;font-weight:700;color:var(--ink-3);background:var(--glass-card);border:1px solid var(--glass-brd)}
+  @media (min-width:700px){
+    .mk-covers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+    .mk-cv{max-width:none}
+    .mk-now h3{font-size:26px}
+    .mk-days{grid-template-columns:repeat(7,minmax(0,1fr))}
+    .mk-day{display:block;min-height:108px;padding:6px 5px 7px}
+    .mk-dl{margin-bottom:5px;padding-top:0}
+    .mk-dgrid{grid-template-columns:220px minmax(0,1fr) minmax(0,1fr)}
+  }
   .side-item .ico .cc-ico{font-size:17px;line-height:1}
 </style>
 </head>
@@ -1089,6 +1163,17 @@
       <div class="cc-panel" id="cc-panel-list" hidden>
         <div class="cc-items" id="cc-all-list"></div>
       </div>
+    </section>
+
+    <!-- 🎬 만들기: 릴스 열두 단계 -->
+    <section class="view" id="view-making" hidden aria-label="만들기">
+      <div class="cc-head">
+        <div>
+          <h2 class="cc-h2">🎬 만들기</h2>
+          <p class="cc-sub" id="mk-sub">릴스 자료를 불러오는 중이에요…</p>
+        </div>
+      </div>
+      <div id="mk-body"></div>
     </section>
 
     <!-- 방별 대화방 -->
@@ -1827,6 +1912,7 @@ function renderSideNav() {
     "</button>";
   let html = itemHtml({ id: "home", tabLabel: "홈 브리핑", icon: ICONS.home });
   html += itemHtml({ id: "calendar", tabLabel: "콘텐츠 캘린더", icon: '<span class="cc-ico" aria-hidden="true">📅</span>', tone: "#7A4A2F" });
+  html += itemHtml({ id: "making", tabLabel: "만들기", icon: '<span class="cc-ico" aria-hidden="true">🎬</span>', tone: "#7A4A2F" });
   groupRooms(visibleRooms()).forEach((g) => {
     if (g.name) html += '<div class="side-group">' + esc(g.name) + "</div>";
     html += g.rooms.map((r) => itemHtml({ id: r.id, tabLabel: r.tabLabel, icon: roomIcon(r), tone: roomTone(r).ink })).join("");
@@ -1841,6 +1927,7 @@ function renderRoomChips() {
       (t.dot ? '<i class="dot" style="background:' + esc(t.dot) + '"></i>' : "") + esc(t.tabLabel) + "</button>";
   let html = chip({ id: "home", tabLabel: "홈" });
   html += chip({ id: "calendar", tabLabel: "📅 콘텐츠 캘린더" });
+  html += chip({ id: "making", tabLabel: "🎬 만들기" });
   groupRooms(visibleRooms()).forEach((g) => {
     if (g.name) html += '<span class="chip-group">' + esc(g.name) + "</span>";
     html += g.rooms.map((r) => chip({ id: r.id, tabLabel: r.tabLabel, dot: roomTone(r).dot })).join("");
@@ -1855,7 +1942,7 @@ function renderTabbar() {
     : (state.tab === "rooms" || isRoom) ? "rooms"
     : state.tab === "tasks" ? "tasks"
     : state.tab === "manage" ? "manage"
-    : state.tab === "calendar" ? "" : "home";
+    : (state.tab === "calendar" || state.tab === "making") ? "" : "home";
   Array.from(document.querySelectorAll("#tabbar [data-mtab]")).forEach((b) => {
     b.classList.toggle("is-on", b.dataset.mtab === active);
   });
@@ -2257,6 +2344,7 @@ function renderAll() {
   renderSenderChips();
   if (roomById(state.tab)) renderFeed();
   if (state.tab === "calendar") renderCalendarView();
+  if (state.tab === "making") renderMaking();
 }
 
 /* ============================================================
@@ -2270,7 +2358,7 @@ function requireDb() {
 function switchTab(tabId, opts) {
   if (tabId === "floor") tabId = "home";
   const isRoom = effectiveRooms().some((r) => r.id === tabId);
-  const valid = tabId === "home" || tabId === "calendar" || tabId === "rooms" || tabId === "tasks" || tabId === "manage" || isRoom;
+  const valid = tabId === "home" || tabId === "calendar" || tabId === "making" || tabId === "rooms" || tabId === "tasks" || tabId === "manage" || isRoom;
   if (!valid) tabId = "home";
   if (isRoom) state.lastRoom = tabId;
   state.tab = tabId;
@@ -2282,6 +2370,7 @@ function switchTab(tabId, opts) {
   $("view-rooms").hidden = tabId !== "rooms";
   $("view-tasks").hidden = tabId !== "tasks";
   $("view-calendar").hidden = tabId !== "calendar";
+  $("view-making").hidden = tabId !== "making";
   $("view-manage").hidden = tabId !== "manage";
 
   renderSideNav();
@@ -2302,6 +2391,9 @@ function switchTab(tabId, opts) {
     window.scrollTo(0, 0);
   } else if (tabId === "calendar") {
     openCalendarView();
+    window.scrollTo(0, 0);
+  } else if (tabId === "making") {
+    renderMaking();
     window.scrollTo(0, 0);
   } else {
     renderCards();
@@ -3138,6 +3230,8 @@ function attachWorkspace() {
   bindNode("menuConfig", "menuConfig");
   bindNode("teamConfig", "teamConfig");
   bindNode("contentCalendar", "contentCalendar");
+  bindNode("making", "making");
+  bindNode("makingMarks", "makingMarks");
   renderAll();
 }
 
@@ -3194,7 +3288,7 @@ function changeKey() {
 function validInitialTab() {
   let h = (location.hash || "").replace("#", "");
   if (h === "floor") h = "home";
-  return h === "home" || h === "calendar" || h === "rooms" || h === "tasks" || h === "manage" || effectiveRooms().some((r) => r.id === h) ? h : "home";
+  return h === "home" || h === "calendar" || h === "making" || h === "rooms" || h === "tasks" || h === "manage" || effectiveRooms().some((r) => r.id === h) ? h : "home";
 }
 
 /* ============================================================
@@ -3430,6 +3524,7 @@ function init() {
   });
   bind();
   bindCalendar();
+  bindMaking();
   setConn(false, "연결 대기 중");
 
   // ── Firebase 연결 ──
@@ -3481,6 +3576,264 @@ const CC_DEFAULT_ACCOUNTS = [
 ];
 const CC_DOT = { ok: "#5E8C72", res: "#C2A04E", miss: "#C07A75", plan: "#A39A90" };
 const ccState = { mode: "month", acct: "ALL", month: "", weekStart: "", selected: "", loading: false, error: "", fetchedAt: 0 };
+
+/* ============================================================
+   🎬 만들기: 릴스 열두 단계를 표지 줄·한 문장·이번 주·자세히로
+   자료는 PC의 옮기는 프로그램이 5분마다 making 에 넣는다. 화면은 읽기만 한다.
+   아래 making-core 사이는 화면(DOM)도 state 도 쓰지 않는 계산만 둔다(따로 시험함).
+   ============================================================ */
+/* making-core:start */
+const MK_STEPS = [
+  { n: 1, name: "올릴 날 정하기", line: "{title} 릴스, 올릴 날을 정할 차례예요", btn: "자세히 보기" },
+  { n: 2, name: "요즘 터진 릴스 보기", line: "{title} 릴스, 요즘 터진 릴스를 살펴볼 차례예요", btn: "자세히 보기" },
+  { n: 3, name: "내 사진·영상 고르기", line: "{title} 릴스, 쓸 사진·영상을 고를 차례예요", btn: "자세히 보기" },
+  { n: 4, name: "배합·레시피 페이지", line: "{title} 릴스, 배합을 확정하고 레시피 페이지를 만들 차례예요", btn: "자세히 보기" },
+  { n: 5, name: "대본·첫 화면", line: "{title} 릴스, 대본을 볼 차례예요", btn: "자세히 보기" },
+  { n: 6, name: "실제 사진 보고 그림 준비", line: "{title} 릴스, 실제 사진을 보고 그림을 준비할 차례예요", btn: "자세히 보기" },
+  { n: 7, name: "그림·영상 만들기", line: "{title} 릴스, 첫 그림을 볼 차례예요", btn: "자세히 보기" },
+  { n: 8, name: "글씨체·음악 없는 초안", line: "{title} 릴스, 음악 없는 초안을 볼 차례예요", btn: "자세히 보기" },
+  { n: 9, name: "커버·캡션·DM 글", line: "{title} 릴스, 커버와 캡션을 볼 차례예요", btn: "커버·캡션 보기" },
+  { n: 10, name: "점검·예약", line: "{title} 릴스, 예약할 차례예요", btn: "캡션 보고 준비하기" },
+  { n: 11, name: "자동 DM 켜기", line: "{title} 릴스, 자동 DM을 켤 차례예요", btn: "DM 글 보고 준비하기", mine: true },
+  { n: 12, name: "기록·48시간 뒤 숫자", line: "{title} 릴스, 올린 뒤 숫자를 적을 차례예요", btn: "자세히 보기" }
+];
+const MK_BOOKED = { "예약완료": true, "발행완료": true };
+const mkObj = (v) => (v && typeof v === "object" ? v : {});
+const mkPublishMs = (c) => Date.parse(String(c.date || "") + "T" + (/^\d\d:\d\d$/.test(c.time || "") ? c.time : "00:00") + ":00+09:00");
+const mkByDate = (a, b) => { const x = a.date + "|" + (a.time || ""), y = b.date + "|" + (b.time || ""); return x < y ? -1 : x > y ? 1 : 0; };
+
+/* making·makingMarks·contentCalendar → 날짜순 카드. 캘린더에만 있는 앞으로의 빵 인스타 '릴스' 줄은 표지 없는 카드로 더한다. */
+function mkCards(making, marks, calendar, today) {
+  const items = mkObj(mkObj(making).items), cal = mkObj(mkObj(calendar).items), mk = mkObj(marks);
+  const out = [], used = {};
+  Object.keys(items).forEach((id) => {
+    const it = items[id];
+    if (!it || typeof it !== "object" || !/^\d{4}-\d\d-\d\d$/.test(it.date || "")) return;
+    const row = mkObj(cal[it.calId]);
+    if (it.calId) used[it.calId] = true;
+    out.push({
+      id: id, calId: it.calId || "", title: String(it.title || id), date: it.date, time: it.time || "",
+      status: String(row.status || ""), cover: typeof it.cover === "string" ? it.cover : "",
+      caption: String(it.caption || ""), dm: String(it.dm || ""), steps: mkObj(it.steps),
+      guess: !!it.guess, numbers: mkObj(it.numbers), mark11: typeof mkObj(mk[id])["11"] === "number", url: row.url || ""
+    });
+  });
+  Object.keys(cal).forEach((cid) => {
+    const r = cal[cid];
+    if (!r || typeof r !== "object" || used[cid]) return;
+    if (r.acct !== "bread_mountain" || r.ch_tag !== "인B") return;
+    const title = String(r.title || "");
+    /* "딸기롤 DM 켜기 (… 릴스 전날)" 같은 할 일 줄은 뺀다: 괄호 앞에 '릴스'가 있는 줄만 */
+    if (title.split("(")[0].indexOf("릴스") < 0 || !/^\d{4}-\d\d-\d\d$/.test(r.date || "") || r.date < today) return;
+    out.push({
+      id: cid, calId: cid, title: title.split(" 릴스")[0].trim() || title, date: r.date, time: r.time || "",
+      status: String(r.status || ""), cover: "", caption: "", dm: "", steps: { 1: "done" },
+      guess: true, numbers: {}, mark11: false, url: r.url || ""
+    });
+  });
+  return out.sort(mkByDate);
+}
+
+/* 한 단계의 상태: done | todo | wait | skip. steps 는 객체로도 배열로도 올 수 있어 steps[n] 으로만 읽는다. */
+function mkStepState(card, n, nowMs) {
+  if (n === 11 && card.mark11) return "done";
+  const raw = mkObj(card.steps)[n];
+  if (raw === "skip") return "skip";   /* 기록에 '건너뜀'이라고 적은 단계는 예약이 끝나도 건너뜀으로 보인다 */
+  if (MK_BOOKED[card.status] && n <= 10) return "done";
+  if (raw === "done") return "done";
+  const at = mkPublishMs(card);
+  if (n === 11 && nowMs < at - 24 * 3600000) return "wait";
+  if (n === 12 && nowMs < at + 48 * 3600000) return "wait";
+  return "todo";
+}
+
+/* 지금 할 일: 날짜순으로 보며, 아직 안 끝난 첫 단계가 '할 차례'인 첫 릴스. 그 단계가 '기다림'이면 다음 릴스로. */
+function mkPickNow(cards, nowMs) {
+  for (let i = 0; i < cards.length; i++) {
+    for (let n = 1; n <= 12; n++) {
+      const st = mkStepState(cards[i], n, nowMs);
+      if (st === "done" || st === "skip") continue;
+      if (st === "todo") return { card: cards[i], n: n };
+      break;
+    }
+  }
+  return null;
+}
+
+/* 할 일이 없을 때 보여 줄 다음 일정: 지금 이후 가장 가까운 릴스 */
+function mkNext(cards, nowMs) {
+  for (let i = 0; i < cards.length; i++) if (mkPublishMs(cards[i]) > nowMs) return { card: cards[i] };
+  return null;
+}
+
+/* 한 주는 일요일부터(캘린더 화면의 월요일 시작 도우미와 따로) */
+function mkWeek(today) {
+  const d = new Date(today + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() - d.getUTCDay());
+  const out = [];
+  for (let i = 0; i < 7; i++) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+  return out;
+}
+/* making-core:end */
+
+/* ---- 만들기 화면 그리기(읽기만 함) ---- */
+const mkState = { selected: "" };
+const MK_DOW = ["일", "월", "화", "수", "목", "금", "토"];
+const MK_SHOW = 5;          // 표지 줄에 보이는 릴스 수(가까운 날짜부터). 한 줄에 다 보이게
+const MK_STALE_MIN = 30;   // 이보다 오래 안 옮겨 왔으면 알림
+const MK_STATE_WORD = { done: "끝남", todo: "할 차례", wait: "기다리는 중", skip: "건너뜀" };
+const mkDayLabel = (key) => { const d = new Date(key + "T00:00:00Z"); return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + " (" + MK_DOW[d.getUTCDay()] + ")"; };
+const mkWhen = (c) => mkDayLabel(c.date) + (c.time ? " " + c.time : "");
+/* 표지는 옮기는 프로그램이 만든 작은 JPEG(data URI)만 그린다 */
+const mkCover = (c) => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.cover || "") ? c.cover : "");
+const mkTagClass = (tag) => ({ "인": "is-ig", "블": "is-bl", "유": "is-yt", "뉴": "is-nl" }[String(tag || "").charAt(0)] || "");
+const mkBadge = (st) => (st === "발행완료" ? "badge-mint" : st === "예약완료" ? "badge-amber" : "badge-gray");
+
+/* 카드 한 장에서 '지금 보고 있는 단계': 아직 안 끝난 첫 단계. 다 끝났으면 0 */
+function mkFocus(card, nowMs) {
+  for (let n = 1; n <= 12; n++) {
+    const st = mkStepState(card, n, nowMs);
+    if (st !== "done" && st !== "skip") return { n: n, st: st };
+  }
+  return { n: 0, st: "done" };
+}
+function mkWaitHint(card, n) {
+  if (n === 11) return "올리기 하루 전부터 켤 수 있어요";
+  if (n === 12) return "올리고 이틀 뒤에 숫자를 적어요";
+  return "";
+}
+function mkLineHtml(card, n) {
+  const step = MK_STEPS[n - 1];
+  return step.line.split("{title}").map(esc).join("<mark>" + esc(card.title) + "</mark>");
+}
+
+function renderMaking() {
+  const body = $("mk-body");
+  if (!body) return;
+  const nowMs = Date.now();
+  const today = todayKey();
+  const making = state.making || {};
+  const all = mkCards(making, state.makingMarks, state.contentCalendar, today);
+  const open = all.filter((c) => mkFocus(c, nowMs).n !== 0);
+  const cards = open.slice(0, MK_SHOW);
+  const more = open.length - cards.length;
+
+  const age = making.updatedAt ? Math.round((nowMs - Number(making.updatedAt)) / 60000) : -1;
+  $("mk-sub").textContent = !cards.length ? "아직 옮겨 온 릴스가 없어요"
+    : age < 0 ? "릴스 " + cards.length + "편"
+    : age > MK_STALE_MIN ? "릴스 " + cards.length + "편 · 마지막으로 옮겨 온 지 " + (age >= 120 ? Math.round(age / 60) + "시간" : age + "분") + " 됐어요. PC가 켜져 있는지 봐 주세요"
+    : "가까운 릴스 " + cards.length + "편" + (more > 0 ? " · 그 뒤 " + more + "편은 날짜가 가까워지면 나와요" : "");
+
+  if (!cards.length) {
+    body.innerHTML = '<div class="mk-empty">보여 드릴 릴스가 아직 없어요.<br>PC에서 릴스 기록이 옮겨 오면 여기에 표지가 나와요.</div>';
+    return;
+  }
+
+  const pick = mkPickNow(cards, nowMs);
+  const next = pick ? null : mkNext(cards, nowMs);
+  const sel = cards.find((c) => c.id === mkState.selected) || (pick && pick.card) || (next && next.card) || cards[0];
+
+  /* ① 표지 줄 */
+  const covers = cards.map((c) => {
+    const f = mkFocus(c, nowMs);
+    const src = mkCover(c);
+    const dots = MK_STEPS.map((s) => {
+      const st = mkStepState(c, s.n, nowMs);
+      return '<i class="' + (st === "done" ? "is-done" : st === "skip" ? "is-skip" : s.n === f.n ? (st === "wait" ? "is-wait" : "is-now") : "") + '"></i>';
+    }).join("");
+    return '<button type="button" class="mk-cv' + (c.id === sel.id ? " is-on" : "") + '" data-mk-pick="' + esc(c.id) + '">' +
+      (src ? '<div class="mk-pic"><img src="' + src + '" alt="">' : '<div class="mk-pic is-empty">표지<br>아직 없음') +
+        (src && c.status ? '<span class="badge ' + mkBadge(c.status) + '">' + esc(c.status) + "</span>" : "") + "</div>" +
+      '<div class="mk-when">' + esc(mkWhen(c)) + "</div>" +
+      '<div class="mk-name">' + esc(c.title) + "</div>" +
+      '<div class="mk-dots" aria-hidden="true">' + dots + "</div>" +
+      '<div class="mk-note">' + esc(f.n + ". " + MK_STEPS[f.n - 1].name + " · " + MK_STATE_WORD[f.st]) + "</div>" +
+    "</button>";
+  }).join("");
+
+  /* ② 지금 할 일 한 문장 */
+  let nowHtml;
+  if (pick) {
+    nowHtml = "<small>지금 할 일</small><h3>" + mkLineHtml(pick.card, pick.n) + "</h3>" +
+      "<p>" + esc(mkWhen(pick.card) + " 올림 · 열두 단계 중 " + pick.n + "번째") + "</p>" +
+      '<button type="button" class="clay-btn btn-peach" data-mk-open="' + esc(pick.card.id) + '">' + esc(MK_STEPS[pick.n - 1].btn) + "</button>";
+  } else {
+    nowHtml = "<small>지금 할 일</small><h3>지금 할 일은 없어요</h3>" +
+      "<p>" + (next ? esc("다음은 " + mkWhen(next.card) + " " + next.card.title + " 릴스예요") : "다음 릴스가 정해지면 여기에 나와요") + "</p>";
+  }
+
+  /* ③ 이번 주(일~토): 캘린더의 모든 채널 줄 */
+  const calItems = (state.contentCalendar && typeof state.contentCalendar.items === "object" && state.contentCalendar.items) || {};
+  const byDay = {};
+  Object.keys(calItems).forEach((k) => {
+    const r = calItems[k];
+    if (r && typeof r === "object" && typeof r.date === "string") (byDay[r.date] = byDay[r.date] || []).push(r);
+  });
+  const coverOf = {};
+  all.forEach((c) => { if (c.calId) coverOf[c.calId] = mkCover(c); });
+  const week = mkWeek(today);
+  const days = week.map((key, i) => {
+    const rows = (byDay[key] || []).sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+    const evs = rows.map((r) => {
+      const done = r.status === "발행완료" || r.done === true;
+      const img = coverOf[r.id] ? '<img src="' + coverOf[r.id] + '" alt="">' : "";
+      return '<div class="mk-ev' + (done ? " is-done" : "") + '">' + img +
+        (r.ch_tag ? '<span class="mk-tg ' + mkTagClass(r.ch_tag) + '">' + esc(r.ch_tag) + "</span>" : "") +
+        '<span class="mk-tt" title="' + esc(r.title) + '">' + esc(r.title) + "</span>" + (done ? '<span class="mk-ck">✓</span>' : "") + "</div>";
+    }).join("");
+    return '<div class="mk-day' + (key === today ? " is-today" : "") + '"><div class="mk-dl' + (i === 0 ? " is-sun" : "") + '">' + esc(mkDayLabel(key)) + "</div>" +
+      '<div class="mk-evs">' + (evs || '<div class="mk-none">–</div>') + "</div></div>";
+  }).join("");
+
+  /* ④ 고른 릴스 자세히 */
+  const sf = mkFocus(sel, nowMs);
+  const selSrc = mkCover(sel);
+  const dmState = mkStepState(sel, 11, nowMs);
+  const chips = MK_STEPS.map((s) => {
+    const st = mkStepState(sel, s.n, nowMs);
+    return '<span class="' + (st === "done" ? "is-done" : st === "skip" ? "is-skip" : st === "wait" ? "is-wait" : s.n === sf.n ? "is-now" : "") + '">' +
+      esc(s.n + ". " + s.name + (st === "todo" && s.n !== sf.n ? "" : " · " + MK_STATE_WORD[st])) + "</span>";
+  }).join("");
+  const todoText = sf.n === 0 ? "열두 단계를 모두 마쳤어요"
+    : sf.st === "wait" ? sf.n + ". " + MK_STEPS[sf.n - 1].name + " · 기다리는 중" + (mkWaitHint(sel, sf.n) ? "\n" + mkWaitHint(sel, sf.n) : "")
+    : sf.n + ". " + MK_STEPS[sf.n - 1].name + " · 할 차례";
+  const detail = '<div class="mk-detail" id="mk-detail"><h3>' + esc(sel.title + " 릴스 · " + mkWhen(sel)) + "</h3>" +
+    '<div class="mk-dgrid">' +
+      '<div class="mk-phone">' + (selSrc ? '<img src="' + selSrc + '" alt="' + esc(sel.title) + ' 표지">' : '<div class="mk-blank">표지가 아직 없어요</div>') + "</div>" +
+      "<div>" +
+        '<div class="mk-box is-todo"><h4>이 릴스의 지금</h4><p>' + esc(todoText) + "</p></div>" +
+        '<div class="mk-box' + (sel.caption ? "" : " is-empty") + '"><h4>캡션</h4><p>' + esc(sel.caption || "캡션이 아직 없어요") + "</p></div>" +
+      "</div>" +
+      "<div>" +
+        '<div class="mk-box' + (sel.dm ? "" : " is-empty") + '"><h4>자동 DM 글</h4><p>' +
+          esc(sel.dm || (dmState === "skip" ? "이 릴스는 자동 DM이 없어요" : "DM 글이 아직 따로 정리되지 않았어요")) + "</p></div>" +
+        '<details class="mk-all"><summary>열두 단계 모두 보기</summary><div class="mk-chips">' + chips + "</div></details>" +
+      "</div>" +
+    "</div>" +
+    (sel.guess ? '<p class="mk-foot">※ 이 릴스는 기록이 다 차 있지 않아 짐작으로 채운 칸이 있어요.</p>' : "") +
+    "</div>";
+
+  body.innerHTML =
+    '<div class="mk-covers">' + covers + "</div>" +
+    '<div class="mk-now">' + nowHtml + "</div>" +
+    '<div class="mk-week"><div class="mk-week-head"><b>이번 주</b><span>' + esc(mkDayLabel(week[0]) + " ~ " + mkDayLabel(week[6]) + " · 모든 채널") + "</span></div>" +
+      '<div class="mk-days">' + days + "</div></div>" +
+    detail;
+}
+
+function bindMaking() {
+  document.addEventListener("click", (e) => {
+    const pickBtn = e.target.closest("[data-mk-pick]");
+    const openBtn = pickBtn ? null : e.target.closest("[data-mk-open]");
+    if (!pickBtn && !openBtn) return;
+    mkState.selected = (pickBtn || openBtn).dataset.mkPick || (pickBtn || openBtn).dataset.mkOpen || "";
+    renderMaking();
+    const d = $("mk-detail");
+    if (d && (openBtn || window.innerWidth < 700)) d.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  /* '기다림'이 '할 차례'로 바뀌는 건 시각 때문이라, 열려 있는 동안 1분마다 다시 그린다 */
+  setInterval(() => { if (state.tab === "making" && document.visibilityState === "visible") renderMaking(); }, 60000);
+}
 
 function ccAcctOf(it) {
   if (it && it.acct) return String(it.acct);
