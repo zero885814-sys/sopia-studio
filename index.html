@@ -943,6 +943,8 @@
   .mk-now h3{margin:2px 0 4px;font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.35;word-break:keep-all;color:var(--ink)}
   .mk-now h3 mark{background:linear-gradient(transparent 58%, #EBCDB9 58%);color:inherit;padding:0 2px}
   .mk-now p{margin:0 0 10px;font-size:14.5px;color:var(--ink-3);word-break:keep-all}
+  .mk-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .mk-box .mk-acts{justify-content:flex-start;margin-top:8px}
   .mk-week,.mk-detail{border-radius:20px;padding:12px;background:var(--glass-card);border:1px solid var(--glass-brd);box-shadow:0 10px 26px rgba(120,90,70,.08)}
   .mk-week-head{display:flex;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
   .mk-week-head b{font-size:16px;color:var(--ink)}
@@ -3615,7 +3617,7 @@ function mkCards(making, marks, calendar, today) {
       id: id, calId: it.calId || "", title: String(it.title || id), date: it.date, time: it.time || "",
       status: String(row.status || ""), cover: typeof it.cover === "string" ? it.cover : "",
       caption: String(it.caption || ""), dm: String(it.dm || ""), steps: mkObj(it.steps),
-      guess: !!it.guess, numbers: mkObj(it.numbers), mark11: typeof mkObj(mk[id])["11"] === "number", url: row.url || ""
+      guess: !!it.guess, numbers: mkObj(it.numbers), mark11: typeof mkObj(mk[id])["11"] === "number", url: row.url || "", rec: true
     });
   });
   Object.keys(cal).forEach((cid) => {
@@ -3628,7 +3630,7 @@ function mkCards(making, marks, calendar, today) {
     out.push({
       id: cid, calId: cid, title: title.split(" 릴스")[0].trim() || title, date: r.date, time: r.time || "",
       status: String(r.status || ""), cover: "", caption: "", dm: "", steps: { 1: "done" },
-      guess: true, numbers: {}, mark11: false, url: r.url || ""
+      guess: true, numbers: {}, mark11: false, url: r.url || "", rec: false
     });
   });
   return out.sort(mkByDate);
@@ -3666,6 +3668,12 @@ function mkNext(cards, nowMs) {
   return null;
 }
 
+/* "했어요"를 적을 자리. PC에 기록 파일이 있고 자동 DM(11번)이 '할 차례'인 릴스만. 아니면 빈 글 */
+function mkMarkPath(card, nowMs) {
+  if (!card || card.rec !== true || !/^[a-z0-9-]{1,40}$/.test(String(card.id || ""))) return "";
+  return mkStepState(card, 11, nowMs) === "todo" ? "makingMarks/" + card.id + "/11" : "";
+}
+
 /* 한 주는 일요일부터(캘린더 화면의 월요일 시작 도우미와 따로) */
 function mkWeek(today) {
   const d = new Date(today + "T00:00:00Z");
@@ -3676,7 +3684,7 @@ function mkWeek(today) {
 }
 /* making-core:end */
 
-/* ---- 만들기 화면 그리기(읽기만 함) ---- */
+/* ---- 만들기 화면 그리기. 쓰는 것은 "했어요"(makingMarks/<id>/11) 하나뿐 ---- */
 const mkState = { selected: "" };
 const MK_DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const MK_SHOW = 5;          // 표지 줄에 보이는 릴스 수(가까운 날짜부터). 한 줄에 다 보이게
@@ -3705,6 +3713,19 @@ function mkWaitHint(card, n) {
 function mkLineHtml(card, n) {
   const step = MK_STEPS[n - 1];
   return step.line.split("{title}").map(esc).join("<mark>" + esc(card.title) + "</mark>");
+}
+
+const mkDoneBtn = (card) => '<button type="button" class="clay-btn btn-mint" data-mk-done="' + esc(card.id) + '">했어요</button>';
+
+/* "했어요": 자동 DM을 켰다고 적는다. PC 프로그램이 5분 안에 기록 파일로 옮기고 이 표시를 지운다 */
+function mkMarkDone(id, btn) {
+  const cards = mkCards(state.making || {}, state.makingMarks, state.contentCalendar, todayKey());
+  const path = mkMarkPath(cards.find((c) => c.id === id), Date.now());
+  if (!path || !requireDb()) return;
+  if (btn) btn.disabled = true;
+  db.ref(wsPath(path)).set(Date.now())
+    .then(() => toast("자동 DM 켠 것으로 적었어요"))
+    .catch(() => { if (btn) btn.disabled = false; toast("적지 못했어요. 잠시 뒤 다시 눌러 주세요"); });
 }
 
 function renderMaking() {
@@ -3756,7 +3777,8 @@ function renderMaking() {
   if (pick) {
     nowHtml = "<small>지금 할 일</small><h3>" + mkLineHtml(pick.card, pick.n) + "</h3>" +
       "<p>" + esc(mkWhen(pick.card) + " 올림 · 열두 단계 중 " + pick.n + "번째") + "</p>" +
-      '<button type="button" class="clay-btn btn-peach" data-mk-open="' + esc(pick.card.id) + '">' + esc(MK_STEPS[pick.n - 1].btn) + "</button>";
+      '<div class="mk-acts"><button type="button" class="clay-btn btn-peach" data-mk-open="' + esc(pick.card.id) + '">' + esc(MK_STEPS[pick.n - 1].btn) + "</button>" +
+      (MK_STEPS[pick.n - 1].mine && mkMarkPath(pick.card, nowMs) ? mkDoneBtn(pick.card) : "") + "</div>";
   } else {
     nowHtml = "<small>지금 할 일</small><h3>지금 할 일은 없어요</h3>" +
       "<p>" + (next ? esc("다음은 " + mkWhen(next.card) + " " + next.card.title + " 릴스예요") : "다음 릴스가 정해지면 여기에 나와요") + "</p>";
@@ -3801,7 +3823,8 @@ function renderMaking() {
     '<div class="mk-dgrid">' +
       '<div class="mk-phone">' + (selSrc ? '<img src="' + selSrc + '" alt="' + esc(sel.title) + ' 표지">' : '<div class="mk-blank">표지가 아직 없어요</div>') + "</div>" +
       "<div>" +
-        '<div class="mk-box is-todo"><h4>이 릴스의 지금</h4><p>' + esc(todoText) + "</p></div>" +
+        '<div class="mk-box is-todo"><h4>이 릴스의 지금</h4><p>' + esc(todoText) + "</p>" +
+          (mkMarkPath(sel, nowMs) && !(pick && pick.card.id === sel.id) ? '<div class="mk-acts">' + mkDoneBtn(sel) + "</div>" : "") + "</div>" +
         '<div class="mk-box' + (sel.caption ? "" : " is-empty") + '"><h4>캡션</h4><p>' + esc(sel.caption || "캡션이 아직 없어요") + "</p></div>" +
       "</div>" +
       "<div>" +
@@ -3823,6 +3846,8 @@ function renderMaking() {
 
 function bindMaking() {
   document.addEventListener("click", (e) => {
+    const doneBtn = e.target.closest("[data-mk-done]");
+    if (doneBtn) { mkMarkDone(doneBtn.dataset.mkDone || "", doneBtn); return; }
     const pickBtn = e.target.closest("[data-mk-pick]");
     const openBtn = pickBtn ? null : e.target.closest("[data-mk-open]");
     if (!pickBtn && !openBtn) return;
