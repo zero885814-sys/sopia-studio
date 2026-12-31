@@ -3649,17 +3649,22 @@ function mkStepState(card, n, nowMs) {
   return "todo";
 }
 
-/* 지금 할 일: 날짜순으로 보며, 아직 안 끝난 첫 단계가 '할 차례'인 첫 릴스. 그 단계가 '기다림'이면 다음 릴스로. */
+/* 지금 할 일: 날짜순으로 보며, 아직 안 끝난 첫 단계가 '할 차례'인 첫 릴스. 그 단계가 '기다림'이면 다음 릴스로.
+   소피아님이 직접 하는 단계(mine, 자동 DM 켜기)가 할 차례인 릴스가 있으면 그것이 먼저다. */
 function mkPickNow(cards, nowMs) {
+  let first = null;
   for (let i = 0; i < cards.length; i++) {
     for (let n = 1; n <= 12; n++) {
       const st = mkStepState(cards[i], n, nowMs);
       if (st === "done" || st === "skip") continue;
-      if (st === "todo") return { card: cards[i], n: n };
+      if (st === "todo") {
+        if (MK_STEPS[n - 1].mine) return { card: cards[i], n: n };
+        if (!first) first = { card: cards[i], n: n };
+      }
       break;
     }
   }
-  return null;
+  return first;
 }
 
 /* 할 일이 없을 때 보여 줄 다음 일정: 지금 이후 가장 가까운 릴스 */
@@ -3672,6 +3677,27 @@ function mkNext(cards, nowMs) {
 function mkMarkPath(card, nowMs) {
   if (!card || card.rec !== true || !/^[a-z0-9-]{1,40}$/.test(String(card.id || ""))) return "";
   return mkStepState(card, 11, nowMs) === "todo" ? "makingMarks/" + card.id + "/11" : "";
+}
+
+/* 표지 줄에 보일 릴스: 오늘에서 가까운 날짜부터 max 편(같은 거리면 앞으로 올 릴스 먼저)을 뽑아 날짜순으로.
+   오래된 순으로 자르면, 숫자를 아직 안 적은 지난 릴스가 쌓일 때 내일 올릴 릴스가 밀려난다. */
+function mkNear(cards, today, max) {
+  const t = Date.parse(today + "T00:00:00Z");
+  const gap = (c) => Math.round((Date.parse(c.date + "T00:00:00Z") - t) / 86400000);
+  return cards.slice().sort((a, b) => {
+    const x = gap(a), y = gap(b);
+    return Math.abs(x) - Math.abs(y) || y - x || mkByDate(a, b);
+  }).slice(0, max).sort(mkByDate);
+}
+
+/* 올린 뒤 숫자 한 줄. 0 이상의 정수만 적고, 하나도 없으면 빈 글 */
+function mkNumbersText(numbers) {
+  const n = mkObj(numbers);
+  const parts = [["views", "조회"], ["likes", "좋아요"], ["comments", "댓글"], ["saves", "저장"]]
+    .filter((p) => Number.isInteger(n[p[0]]) && n[p[0]] >= 0)
+    .map((p) => p[1] + " " + n[p[0]].toLocaleString("en-US"));
+  if (!parts.length) return "";
+  return parts.join(" · ") + (/^\d{4}-\d\d-\d\d$/.test(n.at || "") ? " (" + n.at + " 기준)" : "");
 }
 
 /* 한 주는 일요일부터(캘린더 화면의 월요일 시작 도우미와 따로) */
@@ -3736,14 +3762,14 @@ function renderMaking() {
   const making = state.making || {};
   const all = mkCards(making, state.makingMarks, state.contentCalendar, today);
   const open = all.filter((c) => mkFocus(c, nowMs).n !== 0);
-  const cards = open.slice(0, MK_SHOW);
+  const cards = mkNear(open, today, MK_SHOW);
   const more = open.length - cards.length;
 
   const age = making.updatedAt ? Math.round((nowMs - Number(making.updatedAt)) / 60000) : -1;
   $("mk-sub").textContent = !cards.length ? "아직 옮겨 온 릴스가 없어요"
     : age < 0 ? "릴스 " + cards.length + "편"
     : age > MK_STALE_MIN ? "릴스 " + cards.length + "편 · 마지막으로 옮겨 온 지 " + (age >= 120 ? Math.round(age / 60) + "시간" : age + "분") + " 됐어요. PC가 켜져 있는지 봐 주세요"
-    : "가까운 릴스 " + cards.length + "편" + (more > 0 ? " · 그 뒤 " + more + "편은 날짜가 가까워지면 나와요" : "");
+    : "가까운 릴스 " + cards.length + "편" + (more > 0 ? " · 나머지 " + more + "편은 날짜가 가까워지면 나와요" : "");
 
   if (!cards.length) {
     body.innerHTML = '<div class="mk-empty">보여 드릴 릴스가 아직 없어요.<br>PC에서 릴스 기록이 옮겨 오면 여기에 표지가 나와요.</div>';
@@ -3811,6 +3837,7 @@ function renderMaking() {
   const sf = mkFocus(sel, nowMs);
   const selSrc = mkCover(sel);
   const dmState = mkStepState(sel, 11, nowMs);
+  const numText = mkNumbersText(sel.numbers);
   const chips = MK_STEPS.map((s) => {
     const st = mkStepState(sel, s.n, nowMs);
     return '<span class="' + (st === "done" ? "is-done" : st === "skip" ? "is-skip" : st === "wait" ? "is-wait" : s.n === sf.n ? "is-now" : "") + '">' +
@@ -3830,6 +3857,7 @@ function renderMaking() {
       "<div>" +
         '<div class="mk-box' + (sel.dm ? "" : " is-empty") + '"><h4>자동 DM 글</h4><p>' +
           esc(sel.dm || (dmState === "skip" ? "이 릴스는 자동 DM이 없어요" : "DM 글이 아직 따로 정리되지 않았어요")) + "</p></div>" +
+        '<div class="mk-box' + (numText ? "" : " is-empty") + '"><h4>올린 뒤 숫자</h4><p>' + esc(numText || "아직 없어요") + "</p></div>" +
         '<details class="mk-all"><summary>열두 단계 모두 보기</summary><div class="mk-chips">' + chips + "</div></details>" +
       "</div>" +
     "</div>" +
